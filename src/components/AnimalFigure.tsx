@@ -677,7 +677,7 @@ function renderAnimalSvg(id: AnimalId) {
       );
 
     case 'dinosaur':
-      return renderDinosaurSvg();
+      return renderDinosaurSvg(false);
 
     case 'whale':
       return (

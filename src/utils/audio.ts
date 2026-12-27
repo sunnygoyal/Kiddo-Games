@@ -19,18 +19,6 @@ export function setSoundEnabled(enabled: boolean) {
   soundEnabled = enabled;
 }
 
-export function isSoundEnabled(): boolean {
-  return soundEnabled;
-}
-
-export function setSpeechEnabled(enabled: boolean) {
-  speechEnabled = enabled;
-}
-
-export function isSpeechEnabled(): boolean {
-  return speechEnabled;
-}
-
 /**
  * Play classic steam train whistle ("Choo Choo!")
  */
@@ -190,18 +178,6 @@ export function playSteamRelease(customTime?: number) {
     noise.stop(now + 0.4);
   } catch (e) {
     console.warn(e);
-  }
-}
-
-/**
- * Chug rhythmic puff while train rolls
- */
-export function playChugRhythm(count: number = 4, speedMs: number = 220) {
-  if (!soundEnabled) return;
-  for (let i = 0; i < count; i++) {
-    setTimeout(() => {
-      playSingleChug();
-    }, i * speedMs);
   }
 }
 
@@ -863,21 +839,6 @@ function synthesizeAnimalFallback(soundType: string) {
 /**
  * Speech synthesis for toddler learning
  */
-export function speakAnimalName(name: string) {
-  if (!speechEnabled) return;
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(name);
-      utterance.rate = 0.95;
-      utterance.pitch = 1.25; // Friendly, warm kid-friendly pitch
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn('Speech error', e);
-    }
-  }
-}
-
 export function speakAlphabet(letter: string, word: string) {
   if (!speechEnabled) return;
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {

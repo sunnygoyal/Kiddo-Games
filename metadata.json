@@ -1,6 +1,0 @@
-{
-  "name": "Toddler Animal Train Game",
-  "description": "An interactive 2D cartoon train game for toddlers and kids. Press any key or tap to assemble a train with realistic animals and watch it chug away!",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

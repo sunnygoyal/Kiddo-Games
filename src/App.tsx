@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HubPage } from './pages/HubPage';
 import { AnimalsDebugPage } from './pages/AnimalsDebugPage';
 import TrainGame from './games/TrainGame';

@@ -10,48 +10,6 @@
   }
 }
 
-@keyframes rollInCart {
-  0% {
-    transform: translateX(-150vw);
-    opacity: 0.9;
-  }
-  85% {
-    transform: translateX(10px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes rollInEngine {
-  0% {
-    transform: translateX(-150vw);
-    opacity: 0.9;
-  }
-  88% {
-    transform: translateX(12px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes departTrain {
-  0% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-15px); /* brief reverse heave before chugging forward */
-  }
-  100% {
-    transform: translateX(250vw);
-  }
-}
-
 @keyframes couplingBounce {
   0% {
     transform: scale(1);
@@ -77,18 +35,6 @@
   75% {
     transform: translateY(-1px) rotate(1.5deg);
   }
-}
-
-.animate-roll-in-cart {
-  animation: rollInCart 2.7s cubic-bezier(0.25, 1, 0.4, 1) forwards;
-}
-
-.animate-roll-in-engine {
-  animation: rollInEngine 3.0s cubic-bezier(0.25, 1, 0.4, 1) forwards;
-}
-
-.animate-depart-train {
-  animation: departTrain 5.0s cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
 .animate-coupling-bounce {
@@ -196,32 +142,6 @@
   }
 }
 
-@keyframes peekLeftIn {
-  0% {
-    transform: translate(75%, -50%) scale(0.82) rotate(8deg);
-    opacity: 0;
-  }
-  70% {
-    transform: translate(-6%, -50%) scale(1.04) rotate(-5deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(0%, -50%) scale(1) rotate(-3deg);
-    opacity: 1;
-  }
-}
-
-@keyframes peekLeftOut {
-  0% {
-    transform: translate(0%, -50%) scale(1) rotate(-3deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(75%, -50%) scale(0.8) rotate(10deg);
-    opacity: 0;
-  }
-}
-
 @keyframes bushRustle {
   0%, 100% {
     transform: scale(1) rotate(0deg);
@@ -276,12 +196,6 @@
 }
 .animate-peek-right-out {
   animation: peekRightOut 0.38s ease-in forwards;
-}
-.animate-peek-left-in {
-  animation: peekLeftIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.animate-peek-left-out {
-  animation: peekLeftOut 0.38s ease-in forwards;
 }
 .animate-bush-rustle {
   animation: bushRustle 0.48s ease-in-out;

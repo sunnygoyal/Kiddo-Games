@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   AnimalData,
-  AlphabetData,
   VehicleData,
   GameStage,
   GameMode,
@@ -15,7 +14,6 @@ import {
   resetAnimalCycle,
 } from '../data/animals';
 import {
-  getRandomAlphabet,
   ALPHABET_LIST,
   getAlphabetCycleProgress,
   getAlphabetRunTargetCount,
@@ -38,7 +36,6 @@ import { TunnelBack, TunnelFront } from '../components/TunnelPortal';
 import { SettingsModal } from '../components/SettingsModal';
 import { Pause } from 'lucide-react';
 import {
-  TRAIN_SPEED_PX_PER_SEC,
   getTrackYPx,
   getTrackAnglePx,
   getTrackSpanInfo,

@@ -9,7 +9,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#78350F',
     soundType: 'roar',
     soundDescription: 'Roar!',
-    soundUrl: '/sounds/lion.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/lion.mp3`,
   },
   elephant: {
     id: 'elephant',
@@ -19,7 +19,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#1E3A8A',
     soundType: 'trumpet',
     soundDescription: 'Pawoo!',
-    soundUrl: '/sounds/elephant.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/elephant.mp3`,
   },
   cow: {
     id: 'cow',
@@ -29,7 +29,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#064E3B',
     soundType: 'moo',
     soundDescription: 'Mooo!',
-    soundUrl: '/sounds/cow.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/cow.mp3`,
   },
   sheep: {
     id: 'sheep',
@@ -39,7 +39,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#4C1D95',
     soundType: 'baa',
     soundDescription: 'Baaah!',
-    soundUrl: '/sounds/sheep.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/sheep.mp3`,
   },
   giraffe: {
     id: 'giraffe',
@@ -49,7 +49,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#92400E',
     soundType: 'chime',
     soundDescription: 'Munch munch!',
-    soundUrl: '/sounds/giraffe.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/giraffe.mp3`,
   },
   turtle: {
     id: 'turtle',
@@ -59,7 +59,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#064E3B',
     soundType: 'pop',
     soundDescription: 'Peek-a-boo!',
-    soundUrl: '/sounds/turtle.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/turtle.mp3`,
   },
   deer: {
     id: 'deer',
@@ -69,7 +69,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#7C2D12',
     soundType: 'chirp',
     soundDescription: 'Eep!',
-    soundUrl: '/sounds/deer.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/deer.mp3`,
   },
   bear: {
     id: 'bear',
@@ -79,7 +79,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#292524',
     soundType: 'growl',
     soundDescription: 'Grrr!',
-    soundUrl: '/sounds/bear.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/bear.mp3`,
   },
   panda: {
     id: 'panda',
@@ -89,7 +89,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#0F172A',
     soundType: 'squeak',
     soundDescription: 'Crunch crunch!',
-    soundUrl: '/sounds/panda.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/panda.mp3`,
   },
   cat: {
     id: 'cat',
@@ -99,7 +99,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#831843',
     soundType: 'meow',
     soundDescription: 'Meow!',
-    soundUrl: '/sounds/cat.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/cat.mp3`,
   },
   dog: {
     id: 'dog',
@@ -109,7 +109,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#075985',
     soundType: 'bark',
     soundDescription: 'Woof woof!',
-    soundUrl: '/sounds/dog.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/dog.mp3`,
   },
   pig: {
     id: 'pig',
@@ -119,7 +119,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#881337',
     soundType: 'oink',
     soundDescription: 'Oink oink!',
-    soundUrl: '/sounds/pig.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/pig.mp3`,
   },
   monkey: {
     id: 'monkey',
@@ -129,7 +129,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#713F12',
     soundType: 'monkey',
     soundDescription: 'Ooh ooh aah aah!',
-    soundUrl: '/sounds/monkey.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/monkey.mp3`,
   },
   zebra: {
     id: 'zebra',
@@ -139,7 +139,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#1E293B',
     soundType: 'whinny',
     soundDescription: 'Neigh!',
-    soundUrl: '/sounds/zebra.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/zebra.mp3`,
   },
   duck: {
     id: 'duck',
@@ -149,7 +149,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#CA8A04',
     soundType: 'quack',
     soundDescription: 'Quack quack!',
-    soundUrl: '/sounds/duck.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/duck.mp3`,
   },
   sea_lion: {
     id: 'sea_lion',
@@ -159,7 +159,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#115E59',
     soundType: 'bark',
     soundDescription: 'Ark ark!',
-    soundUrl: '/sounds/sea_lion.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/sea_lion.mp3`,
   },
   hippopotamus: {
     id: 'hippopotamus',
@@ -169,7 +169,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#312E81',
     soundType: 'rhino',
     soundDescription: 'Grunt snort!',
-    soundUrl: '/sounds/hippopotamus.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/hippopotamus.mp3`,
   },
   crab: {
     id: 'crab',
@@ -179,7 +179,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#991B1B',
     soundType: 'pop',
     soundDescription: 'Click clack!',
-    soundUrl: '/sounds/crab.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/crab.mp3`,
   },
   rooster: {
     id: 'rooster',
@@ -189,7 +189,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#7C2D12',
     soundType: 'rooster',
     soundDescription: 'Cock-a-doodle-doo!',
-    soundUrl: '/sounds/rooster.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/rooster.mp3`,
   },
   horse: {
     id: 'horse',
@@ -199,7 +199,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#78350F',
     soundType: 'horse',
     soundDescription: 'Neighhh!',
-    soundUrl: '/sounds/horse.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/horse.mp3`,
   },
   snake: {
     id: 'snake',
@@ -209,7 +209,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#047857',
     soundType: 'snake',
     soundDescription: 'Hiss hiss!',
-    soundUrl: '/sounds/snake.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/snake.mp3`,
   },
   dinosaur: {
     id: 'dinosaur',
@@ -219,7 +219,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#134E4A',
     soundType: 'dinosaur',
     soundDescription: 'Roaaar!',
-    soundUrl: '/sounds/dinosaur.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/dinosaur.mp3`,
   },
   whale: {
     id: 'whale',
@@ -229,7 +229,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#1E3A8A',
     soundType: 'whale',
     soundDescription: 'Splash whoosh!',
-    soundUrl: '/sounds/whale.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/whale.mp3`,
   },
   rhinoceros: {
     id: 'rhinoceros',
@@ -239,7 +239,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#1E293B',
     soundType: 'rhino',
     soundDescription: 'Huff snort!',
-    soundUrl: '/sounds/rhinoceros.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/rhinoceros.mp3`,
   },
   kangaroo: {
     id: 'kangaroo',
@@ -249,7 +249,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#92400E',
     soundType: 'kangaroo',
     soundDescription: 'Boing boing!',
-    soundUrl: '/sounds/kangaroo.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/kangaroo.mp3`,
   },
   owl: {
     id: 'owl',
@@ -259,7 +259,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#4C1D95',
     soundType: 'owl',
     soundDescription: 'Hoo hoo!',
-    soundUrl: '/sounds/owl.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/owl.mp3`,
   },
   penguin: {
     id: 'penguin',
@@ -269,7 +269,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#075985',
     soundType: 'penguin',
     soundDescription: 'Honk chirp!',
-    soundUrl: '/sounds/penguin.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/penguin.mp3`,
   },
   flamingo: {
     id: 'flamingo',
@@ -279,7 +279,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#9D174D',
     soundType: 'flamingo',
     soundDescription: 'Honk honk!',
-    soundUrl: '/sounds/flamingo.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/flamingo.mp3`,
   },
   octopus: {
     id: 'octopus',
@@ -289,7 +289,7 @@ export const ALL_ANIMALS: Record<AnimalId, AnimalData> = {
     cartWheelColor: '#581C87',
     soundType: 'octopus',
     soundDescription: 'Bloop bloop!',
-    soundUrl: '/sounds/octopus.mp3',
+    soundUrl: `${import.meta.env.BASE_URL}sounds/octopus.mp3`,
   },
 };
 

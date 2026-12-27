@@ -189,6 +189,8 @@ export default function TrainGame({
   trackLengthPercentRef.current = trackLengthPercent;
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isHudModalOpen, setIsHudModalOpen] = useState(false);
+  const isAnyModalOpen = isSettingsOpen || isHudModalOpen;
 
   // Alphabet mode run tracking: runs cycle through 5, 5, 5, 5, 6 carts
   const [alphabetRunIndex, setAlphabetRunIndex] = useState(0);
@@ -927,7 +929,7 @@ export default function TrainGame({
   const advanceGame = useCallback(() => {
     getAudioContext();
 
-    if (isTourModeRef.current || isBusyRef.current || isSettingsOpen) return;
+    if (isTourModeRef.current || isBusyRef.current || isAnyModalOpen) return;
 
     if (gameStage === 'WAITING_FOR_ENGINE') {
       isBusyRef.current = true;
@@ -1047,13 +1049,13 @@ export default function TrainGame({
 
       playTrainWhistle(true);
     }
-  }, [gameStage, windowSize.width, windowSize.height, isSettingsOpen]);
+  }, [gameStage, windowSize.width, windowSize.height, isAnyModalOpen]);
 
   // Keyboard listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
-      if (isSettingsOpen) return;
+      if (isAnyModalOpen) return;
 
       // Spacebar in tour mode pauses / unpauses the train
       if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar') {
@@ -1069,12 +1071,17 @@ export default function TrainGame({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [advanceGame, toggleTourPause, isSettingsOpen]);
+  }, [advanceGame, toggleTourPause, isAnyModalOpen]);
 
   // Screen click / tap
   const handleScreenTap = (e: React.MouseEvent | React.TouchEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest('header') || target.closest('button') || target.closest('[role="dialog"]') || isSettingsOpen) {
+    if (
+      target.closest('button') ||
+      target.closest('[data-hud-overlay]') ||
+      target.closest('[role="dialog"]') ||
+      isAnyModalOpen
+    ) {
       return;
     }
     if (isTourModeRef.current) {
@@ -1145,16 +1152,18 @@ export default function TrainGame({
         onEndTour={endTour}
         onToggleTourPause={toggleTourPause}
         onBackToHub={onBackToHub}
+        onModalOpenChange={setIsHudModalOpen}
       />
 
       {/* Tour Paused Floating Indicator */}
       {isTourMode && isTourPaused && (
         <div
+          data-hud-overlay
           onClick={(e) => {
             e.stopPropagation();
             toggleTourPause();
           }}
-          className="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 z-40 bg-amber-950/85 backdrop-blur-md text-white px-5 sm:px-6 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 flex items-center gap-2.5 sm:gap-3 cursor-pointer hover:bg-amber-900 transition-all active:scale-95 animate-pulse select-none"
+          className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-40 bg-amber-950/85 backdrop-blur-md text-white px-5 sm:px-6 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 flex items-center gap-2.5 sm:gap-3 cursor-pointer hover:bg-amber-900 transition-all active:scale-95 animate-pulse select-none"
         >
           <Pause className="w-4 sm:w-5 h-4 sm:h-5 text-amber-300 fill-current" />
           <span className="font-['Fredoka'] font-black text-sm sm:text-base tracking-wide">

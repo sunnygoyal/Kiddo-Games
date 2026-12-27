@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Sliders, RotateCcw, Check, Gauge, Mountain } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -20,6 +20,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeTrackLengthPercent,
   onResetDefaults,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   // Helpers for speed label
@@ -41,8 +53,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      data-hud-overlay
+      role="dialog"
+      aria-modal="true"
+      aria-label="Train and Track Settings"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-fade-in cursor-default"
     >
       <div
         onClick={(e) => e.stopPropagation()}

@@ -107,61 +107,54 @@ export const HubPage: React.FC<HubPageProps> = ({
         </svg>
       </SkyEnvironment>
 
-      {/* Top Hub Header */}
-      <header className="relative z-40 flex items-center justify-between px-3 sm:px-6 py-2.5 bg-white/90 backdrop-blur-md border-b border-amber-200 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="text-xl sm:text-2xl">🎈</span>
-          <span className="text-lg sm:text-2xl font-black tracking-tight text-amber-950 font-['Fredoka']">
-            Kiddo Games
-          </span>
-        </div>
+      {/* Top-right Floating Controls (no title bar) */}
+      <div
+        data-hud-overlay
+        className="absolute top-3 sm:top-4 right-3 sm:right-6 z-40 flex items-center gap-2"
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSound();
+          }}
+          title={soundEnabled ? 'Mute Sounds' : 'Turn on Sounds'}
+          aria-label={soundEnabled ? 'Mute Sounds' : 'Turn on Sounds'}
+          className={`p-2.5 rounded-2xl border-2 backdrop-blur-md shadow-lg transition-all active:scale-95 cursor-pointer ${
+            soundEnabled
+              ? 'bg-white/90 border-amber-300 text-amber-950 hover:bg-amber-50'
+              : 'bg-stone-200/90 border-stone-300 text-stone-600 hover:bg-stone-300'
+          }`}
+        >
+          {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+        </button>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleSound();
-            }}
-            title={soundEnabled ? 'Mute Sounds' : 'Turn on Sounds'}
-            className={`p-2 rounded-xl border transition-all ${
-              soundEnabled
-                ? 'bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200'
-                : 'bg-stone-200 border-stone-300 text-stone-500 hover:bg-stone-300'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFullscreen();
-            }}
-            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Toddler Fullscreen'}
-            className="p-2 rounded-xl border border-amber-300 bg-amber-500 text-white hover:bg-amber-600 transition-all shadow-sm"
-          >
-            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-          </button>
-        </div>
-      </header>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFullscreen();
+          }}
+          title={isFullscreen ? 'Exit Full screen' : 'Full screen'}
+          aria-label={isFullscreen ? 'Exit Full screen' : 'Full screen'}
+          className="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-2xl border-2 border-amber-600 bg-amber-500 text-white hover:bg-amber-600 font-bold text-xs sm:text-sm transition-all shadow-lg active:scale-95 cursor-pointer"
+        >
+          {isFullscreen ? <Minimize className="w-4 h-4 sm:w-5 sm:h-5" /> : <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />}
+          <span className="hidden sm:inline">{isFullscreen ? 'Exit' : 'Full screen'}</span>
+        </button>
+      </div>
 
       {/* Center Game Picker */}
-      <main className="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 pt-12 sm:pt-16 pb-4 overflow-y-auto pointer-events-none">
-        <div className="text-center mb-6 sm:mb-9">
+      <main className="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 pt-10 sm:pt-12 pb-6 overflow-y-auto pointer-events-none">
+        <div className="text-center mb-7 sm:mb-10">
           <h1
-            className={`text-3xl sm:text-5xl font-black font-['Fredoka'] tracking-tight drop-shadow-md transition-colors duration-700 ${
+            className={`inline-flex items-center gap-3 text-4xl sm:text-6xl font-black font-['Fredoka'] tracking-tight drop-shadow-md transition-colors duration-700 ${
               isNightMode ? 'text-amber-100' : 'text-amber-950'
             }`}
           >
-            Pick a Game to Play!
+            <span className="text-4xl sm:text-5xl">🎈</span>
+            <span>Kiddo Games</span>
           </h1>
-          <p
-            className={`mt-1.5 text-sm sm:text-base font-semibold transition-colors duration-700 ${
-              isNightMode ? 'text-sky-200/90' : 'text-sky-950/80'
-            }`}
-          >
-            Tap the sun for day/night, clouds for rain, or double-click the sky!
-          </p>
         </div>
 
         {/* Game Cards Grid (whole tile is the play button) */}
@@ -170,7 +163,7 @@ export const HubPage: React.FC<HubPageProps> = ({
             <button
               key={game.id}
               onClick={() => onSelectGame(game.id)}
-              className={`group relative flex flex-col items-center justify-start text-center px-6 py-7 sm:py-8 rounded-3xl border-4 bg-gradient-to-br ${game.cardGradient} ${game.borderClass} shadow-xl hover:shadow-2xl hover:-translate-y-2 active:scale-[0.97] transition-all duration-200 cursor-pointer backdrop-blur-sm`}
+              className={`group relative flex flex-col items-center justify-start text-center px-6 py-7 sm:py-8 rounded-3xl border-4 bg-gradient-to-br ${game.cardGradient} ${game.borderClass} shadow-xl hover:shadow-2xl hover:-translate-y-2 active:scale-[0.97] transition-all duration-200 cursor-pointer backdrop-blur-sm focus-visible:ring-4 focus-visible:ring-amber-400 focus-visible:outline-none`}
             >
               {/* Transparent animated icon (animates on tile hover) */}
               <AnimatedGameIcon id={game.id} emoji={game.emoji} />
@@ -188,13 +181,6 @@ export const HubPage: React.FC<HubPageProps> = ({
           ))}
         </div>
       </main>
-
-      {/* Subtle Footer Spacer */}
-      <footer className="relative z-30 pb-3 text-center pointer-events-none">
-        <span className="inline-block px-3 py-1 rounded-full bg-white/70 backdrop-blur-sm text-xs font-bold text-emerald-950/80 shadow-sm">
-          More fun games coming soon!
-        </span>
-      </footer>
     </div>
   );
 };

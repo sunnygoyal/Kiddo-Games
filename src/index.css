@@ -576,4 +576,213 @@
   animation: hubRocketSmoke 0.95s ease-out 0.64s infinite;
 }
 
+@keyframes modeLionRoar {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  18% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+  28% {
+    transform: scale(1.12) rotate(3deg);
+  }
+  38% {
+    transform: scale(1.11) rotate(-2.5deg);
+  }
+  48% {
+    transform: scale(1.13) rotate(2.5deg);
+  }
+  62% {
+    transform: scale(1.09) rotate(-1deg);
+  }
+  80% {
+    transform: scale(1.03) rotate(0deg);
+  }
+}
+
+@keyframes modeLionOpenMouth {
+  0%, 100% {
+    opacity: 0;
+    transform: scaleY(0.12);
+  }
+  14% {
+    opacity: 1;
+    transform: scaleY(0.95);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+  58% {
+    opacity: 1;
+    transform: scaleY(1.02);
+  }
+  78% {
+    opacity: 1;
+    transform: scaleY(0.65);
+  }
+  88% {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes modeLionJawDrop {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  14%, 58% {
+    transform: translateY(7.5px);
+  }
+  78% {
+    transform: translateY(3.5px);
+  }
+  88% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes modeLionSmileHide {
+  0%, 8%, 90%, 100% {
+    opacity: 1;
+  }
+  14%, 82% {
+    opacity: 0;
+  }
+}
+
+@keyframes modeLionBrows {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  16%, 62% {
+    transform: translateY(-2.2px);
+  }
+}
+
+.mode-lion-open-mouth {
+  opacity: 0;
+  transform-origin: 50px 58px;
+  transform: scaleY(0.12);
+}
+
+.mode-lion-jaw {
+  transform-origin: 50px 69px;
+}
+
+.mode-lion-brows {
+  transform-origin: 50px 36px;
+}
+
+@keyframes modeLetterAHop {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  35% {
+    transform: translateY(-10px) rotate(-12deg) scale(1.08);
+  }
+  60% {
+    transform: translateY(-2px) rotate(4deg) scale(1);
+  }
+}
+
+@keyframes modeLetterBHop {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  40% {
+    transform: translateY(-13px) rotate(6deg) scale(1.12);
+  }
+  68% {
+    transform: translateY(-1px) rotate(-4deg) scale(1.02);
+  }
+}
+
+@keyframes modeLetterCHop {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  38% {
+    transform: translateY(-9px) rotate(13deg) scale(1.08);
+  }
+  64% {
+    transform: translateY(-2px) rotate(-5deg) scale(1);
+  }
+}
+
+@keyframes modeCarRev {
+  0%, 100% {
+    transform: translateX(0) translateY(0);
+  }
+  25% {
+    transform: translateX(-3px) translateY(-2px);
+  }
+  50% {
+    transform: translateX(-1px) translateY(0);
+  }
+  75% {
+    transform: translateX(-4px) translateY(-2px);
+  }
+}
+
+@keyframes modeCarExhaust {
+  0% {
+    transform: translate(0, 0) scale(0.45);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(14px, -10px) scale(1.3);
+    opacity: 0;
+  }
+}
+
+.group:hover .mode-anim-lion {
+  animation: modeLionRoar 1.1s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.group:hover .mode-lion-open-mouth {
+  animation: modeLionOpenMouth 1.1s ease-in-out infinite;
+}
+
+.group:hover .mode-lion-jaw {
+  animation: modeLionJawDrop 1.1s ease-in-out infinite;
+}
+
+.group:hover .mode-lion-smile {
+  animation: modeLionSmileHide 1.1s ease-in-out infinite;
+}
+
+.group:hover .mode-lion-brows {
+  animation: modeLionBrows 1.1s ease-in-out infinite;
+}
+
+.group:hover .mode-anim-letter-a {
+  animation: modeLetterAHop 0.8s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.group:hover .mode-anim-letter-b {
+  animation: modeLetterBHop 0.8s cubic-bezier(0.28, 0.84, 0.42, 1) 0.14s infinite;
+}
+
+.group:hover .mode-anim-letter-c {
+  animation: modeLetterCHop 0.8s cubic-bezier(0.28, 0.84, 0.42, 1) 0.28s infinite;
+}
+
+.group:hover .mode-anim-car {
+  animation: modeCarRev 0.44s ease-in-out infinite;
+}
+
+.group:hover .mode-anim-exhaust-1 {
+  animation: modeCarExhaust 0.85s ease-out infinite;
+}
+
+.group:hover .mode-anim-exhaust-2 {
+  animation: modeCarExhaust 0.85s ease-out 0.35s infinite;
+}
+
+
 

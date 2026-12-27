@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Home, Volume2, VolumeX, Maximize, Minimize, RotateCcw } from 'lucide-react';
 import { AnimalData, AnimalId } from '../types';
 import { ALL_ANIMALS, ALL_ANIMAL_IDS, AnimalCycleProgress } from '../data/animals';
 import { AnimalFigure } from '../components/AnimalFigure';
 import { JungleBackground } from '../components/JungleBackground';
+import { FloatingGameHUD } from '../components/FloatingGameHUD';
 import { playAnimalSound, getAudioContext } from '../utils/audio';
 
 const MAX_PEEKING = 2;
@@ -726,6 +726,7 @@ export default function JungleGame({
     ];
   });
   const [progress, setProgress] = useState<AnimalCycleProgress>(() => getDeckProgress());
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [rustlingSpots, setRustlingSpots] = useState<Record<string, number>>({});
   const [splashKey, setSplashKey] = useState(0);
   const [revealText, setRevealText] = useState<string | null>(null);
@@ -965,6 +966,7 @@ export default function JungleGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+      if (isSettingsOpen) return;
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
       }
@@ -972,13 +974,15 @@ export default function JungleGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [spawnNextPeek]);
+  }, [spawnNextPeek, isSettingsOpen]);
 
   const handleScreenTap = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (
-      target.closest('header') ||
+      isSettingsOpen ||
       target.closest('button') ||
+      target.closest('[data-hud-overlay]') ||
+      target.closest('[role="dialog"]') ||
       target.closest('[data-env-control]')
     ) {
       return;
@@ -1008,87 +1012,25 @@ export default function JungleGame({
       }`}
       style={{ touchAction: 'manipulation' }}
     >
-      {/* Top HUD */}
-      <header className="relative z-40 flex items-center justify-between px-2 sm:px-6 py-2 sm:py-2.5 bg-white/90 backdrop-blur-md border-b border-emerald-200 shadow-sm gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onBackToHub();
-            }}
-            title="Back to Games Hub"
-            className="p-1.5 sm:p-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-200 text-emerald-950 transition-all active:scale-95 shrink-0"
-          >
-            <Home className="w-4 h-4" />
-          </button>
-          <span className="text-base sm:text-xl font-black tracking-tight text-emerald-950 font-['Fredoka'] whitespace-nowrap">
-            🌴 Jungle Peek
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <div className="px-2.5 sm:px-4 py-1 bg-emerald-100/90 text-emerald-900 rounded-full font-semibold text-xs sm:text-sm border border-emerald-300 shadow-inner max-w-[190px] sm:max-w-none truncate">
-            {getPromptText()}
-          </div>
-          <div
-            className={`flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-bold border transition-all ${
-              progress.pickedCount === progress.totalCount
-                ? 'bg-amber-300 border-amber-500 text-amber-950 shadow-sm animate-pulse'
-                : 'bg-emerald-50/90 border-emerald-300 text-emerald-900 shadow-inner'
-            }`}
-            title="Every animal peeks out once before any animal repeats!"
-          >
-            <span>{progress.pickedCount === progress.totalCount ? '🌟' : '🐾'}</span>
-            <span className="hidden xl:inline text-[11px]">Animals:</span>
-            <span className="font-mono text-emerald-950 font-bold text-xs sm:text-sm">
-              {progress.pickedCount}
-            </span>
-            <span className="text-emerald-600">/</span>
-            <span className="font-mono text-emerald-950 font-bold text-xs sm:text-sm">
-              {progress.totalCount}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleSound();
-            }}
-            title={soundEnabled ? 'Mute Sounds' : 'Turn on Sounds'}
-            className={`p-1.5 sm:p-2 rounded-xl border text-sm font-medium transition-all ${
-              soundEnabled
-                ? 'bg-emerald-100 border-emerald-300 text-emerald-900 hover:bg-emerald-200'
-                : 'bg-stone-200 border-stone-300 text-stone-500 hover:bg-stone-300'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleReset();
-            }}
-            title="Restart jungle collection"
-            className="p-1.5 sm:p-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-200 transition-all"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFullscreen();
-            }}
-            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Toddler Fullscreen'}
-            className="p-1.5 sm:p-2 rounded-xl border border-emerald-300 bg-emerald-500 text-white hover:bg-emerald-600 transition-all shadow-sm"
-          >
-            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-          </button>
-        </div>
-      </header>
+      {/* Floating Top-Center Banners & Top-Right Settings / Full screen Buttons */}
+      <FloatingGameHUD
+        theme="emerald"
+        gameTitle="Jungle Peek"
+        gameEmoji="🌴"
+        statusText={getPromptText()}
+        counterIcon="🐾"
+        counterLabel="Animals"
+        pickedCount={progress.pickedCount}
+        totalCount={progress.totalCount}
+        counterTooltip="Every animal peeks out once before any animal repeats!"
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        onReset={handleReset}
+        onBackToHub={onBackToHub}
+        onMenuOpenChange={setIsSettingsOpen}
+      />
 
       {/* Sky + Layered Jungle + Tall Side Waterfall & Lake + 3 Hiding Zones */}
       <JungleBackground

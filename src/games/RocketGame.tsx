@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Home, Volume2, VolumeX, Maximize, Minimize, RotateCcw } from 'lucide-react';
 import { AnimalData, AnimalId } from '../types';
 import { ALL_ANIMALS, ALL_ANIMAL_IDS, AnimalCycleProgress } from '../data/animals';
 import { AnimalFigure } from '../components/AnimalFigure';
 import { SkyEnvironment } from '../components/SkyEnvironment';
+import { FloatingGameHUD } from '../components/FloatingGameHUD';
 import {
   playAnimalSound,
   playRocketLaunchSound,
@@ -276,6 +276,7 @@ export default function RocketGame({
     () => ALL_ANIMALS[queueRef.current[0]]
   );
   const [progress, setProgress] = useState<AnimalCycleProgress>(() => getRocketProgress());
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<'ready' | 'launching' | 'parachuting'>('ready');
   const [rocketHasAnimal, setRocketHasAnimal] = useState(true);
   const [rocketEnterKey, setRocketEnterKey] = useState(0);
@@ -633,6 +634,7 @@ export default function RocketGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+      if (isSettingsOpen) return;
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
       }
@@ -640,13 +642,15 @@ export default function RocketGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleLaunch]);
+  }, [handleLaunch, isSettingsOpen]);
 
   const handleScreenTap = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (
-      target.closest('header') ||
+      isSettingsOpen ||
       target.closest('button') ||
+      target.closest('[data-hud-overlay]') ||
+      target.closest('[role="dialog"]') ||
       target.closest('[data-env-control]')
     ) {
       return;
@@ -687,87 +691,25 @@ export default function RocketGame({
       }`}
       style={{ touchAction: 'manipulation' }}
     >
-      {/* Top HUD */}
-      <header className="relative z-40 flex items-center justify-between px-2 sm:px-6 py-2 sm:py-2.5 bg-white/90 backdrop-blur-md border-b border-rose-200 shadow-sm gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onBackToHub();
-            }}
-            title="Back to Games Hub"
-            className="p-1.5 sm:p-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-200 text-rose-950 transition-all active:scale-95 shrink-0"
-          >
-            <Home className="w-4 h-4" />
-          </button>
-          <span className="text-base sm:text-xl font-black tracking-tight text-rose-950 font-['Fredoka'] whitespace-nowrap">
-            🚀 Rocket Launch
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <div className="px-2.5 sm:px-4 py-1 bg-rose-100/90 text-rose-900 rounded-full font-semibold text-xs sm:text-sm border border-rose-300 shadow-inner max-w-[200px] sm:max-w-none truncate">
-            {getPromptText()}
-          </div>
-          <div
-            className={`flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-bold border transition-all ${
-              progress.pickedCount === progress.totalCount
-                ? 'bg-amber-300 border-amber-500 text-amber-950 shadow-sm animate-pulse'
-                : 'bg-rose-50/90 border-rose-300 text-rose-900 shadow-inner'
-            }`}
-            title="Every animal rides the rocket once before repeating!"
-          >
-            <span>{progress.pickedCount === progress.totalCount ? '🌟' : '🐾'}</span>
-            <span className="hidden xl:inline text-[11px]">Launched:</span>
-            <span className="font-mono text-rose-950 font-bold text-xs sm:text-sm">
-              {progress.pickedCount}
-            </span>
-            <span className="text-rose-500">/</span>
-            <span className="font-mono text-rose-950 font-bold text-xs sm:text-sm">
-              {progress.totalCount}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleSound();
-            }}
-            title={soundEnabled ? 'Mute Sounds' : 'Turn on Sounds'}
-            className={`p-1.5 sm:p-2 rounded-xl border text-sm font-medium transition-all ${
-              soundEnabled
-                ? 'bg-rose-100 border-rose-300 text-rose-900 hover:bg-rose-200'
-                : 'bg-stone-200 border-stone-300 text-stone-500 hover:bg-stone-300'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleReset();
-            }}
-            title="Restart rocket launch"
-            className="p-1.5 sm:p-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-200 transition-all"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFullscreen();
-            }}
-            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Toddler Fullscreen'}
-            className="p-1.5 sm:p-2 rounded-xl border border-rose-300 bg-rose-500 text-white hover:bg-rose-600 transition-all shadow-sm"
-          >
-            {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-          </button>
-        </div>
-      </header>
+      {/* Floating Top-Center Banners & Top-Right Settings / Full screen Buttons */}
+      <FloatingGameHUD
+        theme="rose"
+        gameTitle="Rocket Launch"
+        gameEmoji="🚀"
+        statusText={getPromptText()}
+        counterIcon="🐾"
+        counterLabel="Animals"
+        pickedCount={progress.pickedCount}
+        totalCount={progress.totalCount}
+        counterTooltip="Every animal rides the rocket once before repeating!"
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        onReset={handleReset}
+        onBackToHub={onBackToHub}
+        onMenuOpenChange={setIsSettingsOpen}
+      />
 
       {/* Shared Living Sky Environment + Hills + Launch Pad */}
       <SkyEnvironment

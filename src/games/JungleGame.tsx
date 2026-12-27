@@ -6,7 +6,7 @@ import { AnimalFigure } from '../components/AnimalFigure';
 import { JungleBackground } from '../components/JungleBackground';
 import { playAnimalSound, getAudioContext } from '../utils/audio';
 
-const MAX_PEEKING = 4;
+const MAX_PEEKING = 2;
 const EXIT_ANIM_MS = 410;
 const MIN_SPAWN_DELAY_MS = 1000;
 // Enforce strictly > 4 turns between water animals (so after a water animal hides on turn t+4,
@@ -142,16 +142,9 @@ function saveJungleQueue(ids: AnimalId[]) {
   }
 }
 
-type SpotId =
-  | 'tree-left'
-  | 'tree-right'
-  | 'bush-far-left'
-  | 'bush-mid-left'
-  | 'bush-mid-right'
-  | 'bush-far-right'
-  | 'water-lake';
+type SpotId = 'trees' | 'bushes' | 'water';
 
-type PeekDirection = 'up' | 'left' | 'right' | 'water';
+type PeekDirection = 'up' | 'right' | 'water';
 
 interface HidingSpot {
   id: SpotId;
@@ -159,62 +152,29 @@ interface HidingSpot {
   direction: PeekDirection;
   style: React.CSSProperties;
   zIndex: number;
-  flowerColor?: string;
 }
 
 const HIDING_SPOTS: HidingSpot[] = [
   {
-    id: 'tree-left',
+    id: 'trees',
     kind: 'tree',
     direction: 'right',
-    style: { left: '3%', bottom: '19%' },
-    zIndex: 8,
+    style: { left: '0%', bottom: '8%' },
+    zIndex: 9,
   },
   {
-    id: 'tree-right',
-    kind: 'tree',
-    direction: 'left',
-    style: { right: '3%', bottom: '19%' },
-    zIndex: 8,
-  },
-  {
-    id: 'bush-far-left',
+    id: 'bushes',
     kind: 'bush',
     direction: 'up',
-    style: { left: '12%', bottom: '5%' },
-    zIndex: 13,
-    flowerColor: '#F43F5E',
+    style: { left: '48%', bottom: '4%' },
+    zIndex: 12,
   },
   {
-    id: 'bush-mid-left',
-    kind: 'bush',
-    direction: 'up',
-    style: { left: '27%', bottom: '12%' },
-    zIndex: 11,
-    flowerColor: '#FBBF24',
-  },
-  {
-    id: 'water-lake',
+    id: 'water',
     kind: 'water',
     direction: 'water',
-    style: { left: '50%', bottom: '2%' },
-    zIndex: 10,
-  },
-  {
-    id: 'bush-mid-right',
-    kind: 'bush',
-    direction: 'up',
-    style: { left: '73%', bottom: '12%' },
-    zIndex: 11,
-    flowerColor: '#F97316',
-  },
-  {
-    id: 'bush-far-right',
-    kind: 'bush',
-    direction: 'up',
-    style: { left: '88%', bottom: '5%' },
-    zIndex: 13,
-    flowerColor: '#A855F7',
+    style: { right: '0%', bottom: '2%' },
+    zIndex: 8,
   },
 ];
 
@@ -242,174 +202,318 @@ export interface JungleGameProps {
   onBackToHub: () => void;
 }
 
-const PalmTreeSvg: React.FC<{ isNight: boolean; flip?: boolean }> = ({ isNight, flip = false }) => {
+/** Lush grove of 6 layered palm trees framing the left side of the jungle */
+const TreeGroveSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
+  const trunkDark = isNight ? '#4A3024' : '#78350F';
   const trunkFill = isNight ? '#5C3D2E' : '#92400E';
-  const trunkStripe = isNight ? '#3E2723' : '#78350F';
+  const trunkStripe = isNight ? '#3E2723' : '#713F12';
+  const leafDeep = isNight ? '#052E16' : '#166534';
   const leafDark = isNight ? '#064E3B' : '#15803D';
   const leafLight = isNight ? '#047857' : '#22C55E';
 
   return (
     <svg
-      viewBox="0 0 220 340"
-      className={`w-40 sm:w-52 md:w-60 h-auto overflow-visible drop-shadow-xl ${
-        flip ? '-scale-x-100' : ''
-      }`}
+      viewBox="-80 0 440 400"
+      className="w-[260px] sm:w-[330px] md:w-[390px] lg:w-[440px] h-auto overflow-visible drop-shadow-xl"
     >
-      <path
-        d="M 48 340 Q 42 220 82 96 L 106 100 Q 74 225 84 340 Z"
-        fill={trunkFill}
-        stroke={trunkStripe}
-        strokeWidth="3"
-      />
-      {[135, 175, 215, 255, 295].map((y, i) => (
+      {/* Far-left background edge extension palm (fills wide screens cleanly) */}
+      <g opacity="0.88">
         <path
-          key={y}
-          d={`M ${68 - i * 4} ${y} Q ${80 - i * 4} ${y + 6} ${90 - i * 5} ${y + 2}`}
+          d="M -68 394 Q -78 265 -42 136 L -20 140 Q -50 268 -36 394 Z"
+          fill={trunkDark}
+        />
+        <g className="animate-sway-gentle" style={{ transformOrigin: '-31px 138px', animationDelay: '-0.7s' }}>
+          <path d="M -31 138 Q -84 96 -124 128 Q -78 128 -33 144 Z" fill={leafDeep} />
+          <path d="M -31 138 Q -72 78 -42 64 Q -46 106 -29 140 Z" fill={leafDark} />
+          <path d="M -31 138 Q 14 82 62 100 Q 16 116 -27 142 Z" fill={leafDeep} />
+          <path d="M -29 142 Q 16 146 44 176 Q 4 160 -29 148 Z" fill={leafDark} />
+        </g>
+      </g>
+
+      {/* Low curved left palm */}
+      <g opacity="0.94">
+        <path
+          d="M -6 396 Q -18 292 14 196 L 34 200 Q 6 294 20 396 Z"
+          fill={trunkFill}
+        />
+        {[236, 272, 308, 344, 376].map((y, i) => (
+          <path
+            key={`l-${y}`}
+            d={`M ${6 - i * 3} ${y} Q ${16 - i * 3} ${y + 6} ${25 - i * 3} ${y + 2}`}
+            stroke={trunkStripe}
+            strokeWidth="2.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+        ))}
+        <g className="animate-sway-gentle" style={{ transformOrigin: '24px 198px', animationDelay: '-1.7s' }}>
+          <path d="M 24 198 Q -28 152 -66 184 Q -22 184 22 204 Z" fill={leafDark} />
+          <path d="M 24 198 Q -16 132 14 122 Q 10 166 26 200 Z" fill={leafLight} />
+          <path d="M 24 198 Q 74 146 118 168 Q 74 180 28 204 Z" fill={leafDark} />
+          <path d="M 24 202 Q 72 206 104 238 Q 62 222 26 208 Z" fill={leafLight} />
+        </g>
+      </g>
+
+      {/* Back-left tall palm tree (darker for depth) */}
+      <g opacity="0.92">
+        <path
+          d="M 52 390 Q 42 230 96 68 L 122 72 Q 78 232 90 390 Z"
+          fill={trunkDark}
+        />
+        {[120, 165, 210, 255, 300, 345].map((y, i) => (
+          <path
+            key={`b-${y}`}
+            d={`M ${84 - i * 4} ${y} Q ${96 - i * 4} ${y + 6} ${105 - i * 5} ${y + 2}`}
+            stroke={trunkStripe}
+            strokeWidth="3"
+            fill="none"
+            strokeLinecap="round"
+          />
+        ))}
+        <g className="animate-sway-gentle" style={{ transformOrigin: '108px 70px', animationDelay: '-1.2s' }}>
+          <path d="M 108 70 Q 44 18 4 56 Q 50 56 106 76 Z" fill={leafDeep} />
+          <path d="M 108 70 Q 52 -4 34 4 Q 68 38 108 72 Z" fill={leafDark} />
+          <path d="M 108 70 Q 142 0 198 -2 Q 162 34 112 72 Z" fill={leafDark} />
+          <path d="M 110 72 Q 186 22 238 56 Q 178 60 112 78 Z" fill={leafDeep} />
+          <path d="M 108 76 Q 172 78 214 116 Q 162 98 110 82 Z" fill={leafDark} />
+          <path d="M 106 76 Q 42 86 12 128 Q 56 104 106 82 Z" fill={leafDark} />
+        </g>
+      </g>
+
+      {/* Center-back tall slender palm */}
+      <g opacity="0.9">
+        <path
+          d="M 156 392 Q 162 230 192 98 L 214 102 Q 188 234 188 392 Z"
+          fill={trunkDark}
+        />
+        <g className="animate-sway-gentle" style={{ transformOrigin: '203px 100px', animationDelay: '-0.4s' }}>
+          <path d="M 203 100 Q 144 48 108 82 Q 152 80 201 106 Z" fill={leafDeep} />
+          <path d="M 203 100 Q 182 28 228 18 Q 220 62 205 102 Z" fill={leafDark} />
+          <path d="M 203 100 Q 260 44 312 72 Q 260 80 207 106 Z" fill={leafDeep} />
+          <path d="M 203 104 Q 258 110 294 148 Q 248 128 205 110 Z" fill={leafDark} />
+        </g>
+      </g>
+
+      {/* Center-back smaller palm tree */}
+      <g>
+        <path
+          d="M 192 392 Q 198 278 228 168 L 248 172 Q 222 280 222 392 Z"
+          fill={trunkDark}
+        />
+        <g className="animate-sway-gentle" style={{ transformOrigin: '238px 170px', animationDelay: '-2.1s' }}>
+          <path d="M 238 170 Q 186 126 150 156 Q 192 156 236 176 Z" fill={leafDark} />
+          <path d="M 238 170 Q 220 108 256 96 Q 252 136 240 172 Z" fill={leafLight} />
+          <path d="M 238 170 Q 288 122 332 146 Q 288 156 242 176 Z" fill={leafDark} />
+          <path d="M 238 174 Q 286 180 318 214 Q 278 196 240 180 Z" fill={leafLight} />
+          <path d="M 236 174 Q 186 184 162 216 Q 198 196 236 180 Z" fill={leafLight} />
+        </g>
+      </g>
+
+      {/* Front hero palm tree */}
+      <g>
+        <path
+          d="M 116 398 Q 104 268 150 132 L 178 136 Q 140 272 156 398 Z"
+          fill={trunkFill}
           stroke={trunkStripe}
           strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
         />
-      ))}
-      <circle cx="88" cy="108" r="10" fill={trunkStripe} />
-      <circle cx="104" cy="106" r="10" fill={trunkFill} />
-      <circle cx="96" cy="117" r="9" fill={trunkStripe} />
-      <g className="animate-sway-gentle" style={{ transformOrigin: '94px 96px' }}>
-        <path d="M 94 96 Q 40 42 4 74 Q 44 76 92 102 Z" fill={leafDark} />
-        <path d="M 94 96 Q 38 18 26 20 Q 60 52 94 98 Z" fill={leafLight} />
-        <path d="M 94 96 Q 112 24 156 12 Q 134 52 98 98 Z" fill={leafLight} />
-        <path d="M 96 98 Q 160 36 212 64 Q 162 72 98 104 Z" fill={leafDark} />
-        <path d="M 96 100 Q 158 92 204 128 Q 154 114 96 108 Z" fill={leafLight} />
-        <path d="M 92 100 Q 34 106 8 142 Q 48 122 92 108 Z" fill={leafLight} />
+        {[172, 212, 252, 292, 332, 368].map((y, i) => (
+          <path
+            key={`f-${y}`}
+            d={`M ${138 - i * 4} ${y} Q ${152 - i * 4} ${y + 7} ${164 - i * 5} ${y + 2}`}
+            stroke={trunkStripe}
+            strokeWidth="3.2"
+            fill="none"
+            strokeLinecap="round"
+          />
+        ))}
+        {/* Coconuts */}
+        <circle cx="154" cy="144" r="11" fill={trunkStripe} />
+        <circle cx="172" cy="142" r="11" fill={trunkFill} />
+        <circle cx="164" cy="154" r="10" fill={trunkStripe} />
+        {/* Canopy fronds */}
+        <g className="animate-sway-gentle" style={{ transformOrigin: '164px 134px' }}>
+          <path d="M 164 134 Q 98 70 44 106 Q 98 106 162 140 Z" fill={leafDark} />
+          <path d="M 164 134 Q 96 42 78 46 Q 118 86 164 136 Z" fill={leafLight} />
+          <path d="M 164 134 Q 186 48 242 36 Q 214 82 168 136 Z" fill={leafLight} />
+          <path d="M 166 136 Q 246 66 308 102 Q 246 108 168 142 Z" fill={leafDark} />
+          <path d="M 166 140 Q 242 132 296 176 Q 236 156 166 148 Z" fill={leafLight} />
+          <path d="M 162 140 Q 92 148 56 192 Q 108 168 162 148 Z" fill={leafLight} />
+        </g>
       </g>
-      <path d="M 30 340 Q 20 302 6 312 Q 26 320 40 340 Z" fill={leafDark} />
-      <path d="M 86 340 Q 108 302 126 312 Q 104 322 80 340 Z" fill={leafLight} />
+
+      {/* Lush base ferns & mossy grounding */}
+      <path d="M -52 398 Q -66 350 -86 364 Q -62 374 -34 398 Z" fill={leafDeep} />
+      <path d="M 18 398 Q 6 350 -10 364 Q 14 374 36 398 Z" fill={leafDeep} />
+      <path d="M 78 398 Q 48 340 28 352 Q 56 368 94 398 Z" fill={leafDark} />
+      <path d="M 168 398 Q 202 346 234 360 Q 198 372 158 398 Z" fill={leafLight} />
+      <path d="M 228 398 Q 262 356 294 368 Q 258 380 218 398 Z" fill={leafDark} />
     </svg>
   );
 };
 
-const BushSvg: React.FC<{ isNight: boolean; flowerColor?: string }> = ({
-  isNight,
-  flowerColor = '#F43F5E',
-}) => {
+/** Wide multi-bush cluster in the middle area with bright jungle flowers */
+const BushClusterSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
+  const bushDeep = isNight ? '#052E16' : '#166534';
   const bushDark = isNight ? '#064E3B' : '#15803D';
   const bushMid = isNight ? '#065F46' : '#16A34A';
   const bushLight = isNight ? '#047857' : '#22C55E';
   const leafHighlight = isNight ? '#10B981' : '#4ADE80';
 
   return (
-    <svg viewBox="0 0 240 120" className="w-36 sm:w-44 md:w-52 h-auto drop-shadow-xl">
-      <path d="M 28 96 Q 6 64 2 74 Q 18 88 38 104 Z" fill={bushDark} />
-      <path d="M 212 96 Q 234 64 238 74 Q 222 88 202 104 Z" fill={bushDark} />
-      <circle cx="52" cy="78" r="34" fill={bushDark} />
-      <circle cx="188" cy="78" r="34" fill={bushDark} />
-      <circle cx="92" cy="60" r="40" fill={bushMid} />
-      <circle cx="148" cy="60" r="40" fill={bushMid} />
-      <circle cx="120" cy="72" r="44" fill={bushLight} />
-      <rect x="20" y="74" width="200" height="44" rx="20" fill={bushLight} />
-      <path d="M 78 44 Q 90 34 102 44" stroke={leafHighlight} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.65" />
-      <path d="M 134 46 Q 148 36 160 48" stroke={leafHighlight} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.65" />
-      <path d="M 46 66 Q 56 58 66 66" stroke={leafHighlight} strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.55" />
+    <svg
+      viewBox="0 0 380 155"
+      className="w-[260px] sm:w-[320px] md:w-[370px] lg:w-[410px] h-auto drop-shadow-xl"
+    >
+      {/* Side fern tips */}
+      <path d="M 32 126 Q 4 86 0 100 Q 18 118 46 138 Z" fill={bushDeep} />
+      <path d="M 348 126 Q 376 86 380 100 Q 362 118 334 138 Z" fill={bushDeep} />
+
+      {/* Back flanking darker bushes */}
+      <circle cx="72" cy="100" r="46" fill={bushDark} />
+      <circle cx="308" cy="100" r="46" fill={bushDark} />
+      <circle cx="136" cy="76" r="52" fill={bushMid} />
+      <circle cx="244" cy="76" r="52" fill={bushMid} />
+
+      {/* Hero center bush */}
+      <circle cx="190" cy="86" r="56" fill={bushLight} />
+      <circle cx="116" cy="106" r="42" fill={bushLight} />
+      <circle cx="264" cy="106" r="42" fill={bushLight} />
+      <rect x="34" y="102" width="312" height="48" rx="24" fill={bushLight} />
+
+      {/* Leafy specular arcs */}
+      <path d="M 118 54 Q 134 40 150 54" stroke={leafHighlight} strokeWidth="6" strokeLinecap="round" fill="none" opacity="0.65" />
+      <path d="M 176 58 Q 194 44 212 58" stroke={leafHighlight} strokeWidth="6" strokeLinecap="round" fill="none" opacity="0.7" />
+      <path d="M 232 56 Q 248 42 264 56" stroke={leafHighlight} strokeWidth="6" strokeLinecap="round" fill="none" opacity="0.65" />
+      <path d="M 56 84 Q 68 72 82 84" stroke={leafHighlight} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.55" />
+      <path d="M 298 86 Q 312 74 324 86" stroke={leafHighlight} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.55" />
+
+      {/* Cheerful jungle flowers */}
       <g>
-        <circle cx="72" cy="82" r="7" fill={flowerColor} />
-        <circle cx="72" cy="82" r="2.8" fill="#FEF08A" />
-        <circle cx="166" cy="78" r="6" fill={flowerColor} />
-        <circle cx="166" cy="78" r="2.4" fill="#FEF08A" />
-        <circle cx="122" cy="96" r="5" fill="#FDE047" />
-        <circle cx="122" cy="96" r="2" fill="#F97316" />
+        <circle cx="88" cy="112" r="8" fill="#F43F5E" />
+        <circle cx="88" cy="112" r="3" fill="#FEF08A" />
+        <circle cx="152" cy="98" r="7.5" fill="#FBBF24" />
+        <circle cx="152" cy="98" r="2.8" fill="#EA580C" />
+        <circle cx="228" cy="100" r="8" fill="#A855F7" />
+        <circle cx="228" cy="100" r="3" fill="#FEF08A" />
+        <circle cx="294" cy="114" r="7.5" fill="#F97316" />
+        <circle cx="294" cy="114" r="2.8" fill="#FEF08A" />
+        <circle cx="192" cy="126" r="6" fill="#FDE047" />
+        <circle cx="192" cy="126" r="2.2" fill="#F97316" />
       </g>
     </svg>
   );
 };
 
-/** Back layer of the jungle waterfall cliff & upper lake surface (sits behind water animals) */
+/** Back layer of the tall right-side waterfall cliff & upper lake surface (sits behind water animals) */
 const LakeBackSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
   const rockDark = isNight ? '#334155' : '#64748B';
   const rockMid = isNight ? '#475569' : '#94A3B8';
   const rockLight = isNight ? '#64748B' : '#CBD5E1';
   const mossTop = isNight ? '#065F46' : '#22C55E';
+  const fernDark = isNight ? '#064E3B' : '#15803D';
   const waterDeep = isNight ? '#0C4A6E' : '#0284C7';
   const waterMid = isNight ? '#0369A1' : '#38BDF8';
   const foamColor = isNight ? '#BAE6FD' : '#E0F2FE';
 
   return (
     <svg
-      viewBox="0 0 420 270"
-      className="w-[290px] sm:w-[370px] md:w-[440px] h-auto overflow-visible drop-shadow-xl"
+      viewBox="0 0 470 480"
+      className="w-[300px] sm:w-[370px] md:w-[440px] lg:w-[500px] h-auto overflow-visible drop-shadow-xl"
     >
-      {/* Rocky Cliff behind the Waterfall */}
+      {/* Tall Rocky Cliff extending seamlessly past the right edge of ANY viewport */}
       <path
-        d="M 108 158 L 118 76 Q 130 52 162 48 L 258 46 Q 290 52 302 80 L 312 158 Z"
+        d="M 154 378 L 166 146 Q 178 82 228 52 Q 268 28 330 22 L 470 18 L 1600 18 L 1600 410 L 154 386 Z"
         fill={rockDark}
       />
       <path
-        d="M 124 156 L 134 78 Q 146 60 174 58 L 246 56 Q 274 62 284 82 L 294 156 Z"
+        d="M 176 376 L 188 156 Q 200 96 248 66 Q 286 44 346 38 L 470 36 L 1600 36 L 1600 400 L 176 382 Z"
         fill={rockMid}
       />
-      {/* Left & Right Rock Boulders framing waterfall */}
-      <ellipse cx="144" cy="128" rx="34" ry="26" fill={rockDark} />
-      <ellipse cx="140" cy="122" rx="28" ry="20" fill={rockMid} />
-      <ellipse cx="276" cy="130" rx="34" ry="26" fill={rockDark} />
-      <ellipse cx="280" cy="124" rx="28" ry="20" fill={rockMid} />
-      {/* Mossy cap across top of waterfall ledge */}
+      {/* Layered rock strata ledges */}
       <path
-        d="M 116 74 Q 140 44 176 50 Q 210 38 244 48 Q 278 44 304 74 Q 278 86 242 74 Q 210 82 178 72 Q 142 84 116 74 Z"
+        d="M 184 176 Q 250 162 310 178 L 470 168 L 1600 168 L 1600 194 L 470 194 L 308 202 Q 246 190 182 200 Z"
+        fill={rockDark}
+        opacity="0.45"
+      />
+      <path
+        d="M 170 284 Q 242 272 316 286 L 470 276 L 1600 276 L 1600 302 L 470 302 L 314 308 Q 240 296 168 306 Z"
+        fill={rockDark}
+        opacity="0.4"
+      />
+
+      {/* Framing Boulders at base of cliff */}
+      <ellipse cx="176" cy="348" rx="44" ry="32" fill={rockDark} />
+      <ellipse cx="172" cy="340" rx="36" ry="24" fill={rockMid} />
+      <ellipse cx="426" cy="346" rx="48" ry="34" fill={rockDark} />
+      <ellipse cx="422" cy="338" rx="40" ry="26" fill={rockMid} />
+
+      {/* Lush Mossy Jungle Cap across the tall cliff top & extending off the right edge */}
+      <path
+        d="M 184 74 Q 222 26 278 34 Q 326 8 386 20 Q 432 6 470 26 Q 530 10 600 24 L 1600 24 L 1600 58 L 470 58 Q 418 66 368 52 Q 318 68 268 54 Q 222 76 184 74 Z"
         fill={mossTop}
       />
-      {/* Little waterfall ferns */}
-      <path d="M 122 68 Q 100 44 92 52 Q 108 66 126 76 Z" fill={isNight ? '#064E3B' : '#15803D'} />
-      <path d="M 298 68 Q 320 44 328 52 Q 312 66 294 76 Z" fill={isNight ? '#064E3B' : '#15803D'} />
+      {/* Hanging cliff vines & top ferns */}
+      <path d="M 192 68 Q 162 38 148 50 Q 170 66 196 80 Z" fill={fernDark} />
+      <path d="M 250 46 Q 228 14 214 24 Q 236 38 256 54 Z" fill={mossTop} />
+      <path d="M 380 38 Q 402 8 418 18 Q 396 34 378 46 Z" fill={fernDark} />
+      <g stroke={fernDark} strokeWidth="4" strokeLinecap="round" fill="none">
+        <path d="M 218 66 Q 214 114 220 148" />
+        <path d="M 392 54 Q 396 108 388 146" />
+        <path d="M 424 52 Q 430 98 424 134" />
+      </g>
 
-      {/* Cascading Waterfall Column */}
-      <rect x="176" y="64" width="68" height="106" rx="10" fill={waterMid} />
-      <rect x="184" y="64" width="52" height="106" fill={waterDeep} opacity="0.28" />
+      {/* Tall Cascading Waterfall Column */}
+      <rect x="266" y="44" width="96" height="338" rx="14" fill={waterMid} />
+      <rect x="278" y="44" width="72" height="338" fill={waterDeep} opacity="0.28" />
       {/* Animated vertical water streaks */}
-      <g stroke={foamColor} strokeWidth="5" strokeLinecap="round" fill="none">
-        <line x1="190" y1="68" x2="190" y2="166" className="animate-waterfall-flow" />
+      <g stroke={foamColor} strokeWidth="6" strokeLinecap="round" fill="none">
+        <line x1="286" y1="52" x2="286" y2="376" className="animate-waterfall-flow" />
         <line
-          x1="210"
-          y1="66"
-          x2="210"
-          y2="168"
+          x1="314"
+          y1="48"
+          x2="314"
+          y2="378"
           className="animate-waterfall-flow"
-          style={{ animationDelay: '-0.3s' }}
+          style={{ animationDelay: '-0.25s' }}
         />
         <line
-          x1="230"
-          y1="68"
-          x2="230"
-          y2="166"
+          x1="342"
+          y1="52"
+          x2="342"
+          y2="376"
           className="animate-waterfall-flow"
-          style={{ animationDelay: '-0.55s' }}
+          style={{ animationDelay: '-0.5s' }}
         />
       </g>
       {/* Top waterfall lip foam */}
-      <ellipse cx="210" cy="65" rx="36" ry="7" fill={foamColor} opacity="0.95" />
+      <ellipse cx="314" cy="46" rx="52" ry="9" fill={foamColor} opacity="0.95" />
+      {/* Mid-tier splash ledge */}
+      <g fill={foamColor} opacity="0.65">
+        <circle cx="290" cy="212" r="8" />
+        <circle cx="314" cy="208" r="10" />
+        <circle cx="338" cy="212" r="8" />
+      </g>
       {/* Splash mist clouds at base of waterfall */}
-      <g fill={foamColor} opacity="0.9" className="animate-water-ripple">
-        <circle cx="182" cy="166" r="10" />
-        <circle cx="202" cy="164" r="13" />
-        <circle cx="222" cy="164" r="12" />
-        <circle cx="238" cy="167" r="9" />
+      <g fill={foamColor} opacity="0.92" className="animate-water-ripple">
+        <circle cx="272" cy="376" r="14" />
+        <circle cx="300" cy="370" r="18" />
+        <circle cx="330" cy="370" r="17" />
+        <circle cx="356" cy="376" r="13" />
       </g>
 
-      {/* Back half of the lake basin */}
-      <ellipse cx="210" cy="206" rx="196" ry="56" fill={waterDeep} />
-      <ellipse cx="210" cy="202" rx="184" ry="48" fill={waterMid} />
-      {/* Back shore stones */}
-      <ellipse cx="64" cy="168" rx="22" ry="12" fill={rockMid} />
-      <ellipse cx="86" cy="172" rx="14" ry="8" fill={rockLight} opacity="0.7" />
-      <ellipse cx="356" cy="168" rx="22" ry="12" fill={rockMid} />
-      <ellipse cx="334" cy="172" rx="14" ry="8" fill={rockLight} opacity="0.7" />
-      {/* Cattails / reeds on the left and right edges */}
-      <g stroke={isNight ? '#065F46' : '#15803D'} strokeWidth="4" strokeLinecap="round" fill="none">
-        <path d="M 40 198 Q 34 156 26 138" />
-        <path d="M 52 200 Q 50 158 54 142" />
-        <path d="M 380 198 Q 386 156 394 138" />
-        <path d="M 368 200 Q 370 158 366 142" />
+      {/* Wide shimmering lake basin */}
+      <ellipse cx="242" cy="418" rx="224" ry="56" fill={waterDeep} />
+      <ellipse cx="242" cy="414" rx="210" ry="48" fill={waterMid} />
+      {/* Shore stones */}
+      <ellipse cx="80" cy="378" rx="24" ry="13" fill={rockMid} />
+      <ellipse cx="104" cy="382" rx="16" ry="9" fill={rockLight} opacity="0.72" />
+      {/* Cattails / reeds on the left lake edge */}
+      <g stroke={fernDark} strokeWidth="4" strokeLinecap="round" fill="none">
+        <path d="M 48 412 Q 40 364 32 342" />
+        <path d="M 62 414 Q 60 368 66 348" />
       </g>
-      <ellipse cx="26" cy="138" rx="4.5" ry="11" fill="#78350F" transform="rotate(-18 26 138)" />
-      <ellipse cx="394" cy="138" rx="4.5" ry="11" fill="#78350F" transform="rotate(18 394 138)" />
+      <ellipse cx="32" cy="342" rx="4.5" ry="12" fill="#78350F" transform="rotate(-18 32 342)" />
     </svg>
   );
 };
@@ -425,12 +529,12 @@ const LakeFrontSvg: React.FC<{ isNight: boolean; splashKey: number }> = ({
   const rimBank = isNight ? '#064E3B' : '#16A34A';
 
   return (
-    <div className="relative w-[290px] sm:w-[370px] md:w-[440px] pointer-events-none">
+    <div className="relative w-[300px] sm:w-[370px] md:w-[440px] lg:w-[500px] pointer-events-none">
       {/* Splash burst whenever a water animal jumps in or hides */}
       {splashKey > 0 && (
         <div
           key={`splash-${splashKey}`}
-          className="absolute left-1/2 -top-4 w-44 h-12 animate-water-splash"
+          className="absolute left-[46%] -translate-x-1/2 -top-4 w-48 h-12 animate-water-splash"
         >
           <svg viewBox="0 0 180 50" className="w-full h-full">
             <path d="M 28 42 Q 16 14 34 10 Q 38 26 48 42 Z" fill={waterLight} />
@@ -442,44 +546,44 @@ const LakeFrontSvg: React.FC<{ isNight: boolean; splashKey: number }> = ({
         </div>
       )}
 
-      <svg viewBox="0 0 420 90" className="w-full h-auto overflow-visible">
+      <svg viewBox="0 0 470 94" className="w-full h-auto overflow-visible">
         {/* Front mossy shoreline edge */}
         <path
-          d="M 10 34 Q 210 92 410 34 Q 402 74 210 88 Q 18 74 10 34 Z"
+          d="M 16 32 Q 242 96 468 32 Q 458 76 242 90 Q 26 76 16 32 Z"
           fill={rimBank}
         />
         {/* Front water overlap covering animal bottom */}
         <path
-          d="M 16 26 Q 112 44 210 42 Q 308 44 404 26 Q 384 68 210 74 Q 36 68 16 26 Z"
+          d="M 24 24 Q 134 46 242 42 Q 350 46 460 24 Q 440 68 242 76 Q 44 68 24 24 Z"
           fill={waterMid}
         />
         <path
-          d="M 28 38 Q 210 78 392 38 Q 370 68 210 74 Q 50 68 28 38 Z"
+          d="M 38 36 Q 242 80 446 36 Q 422 68 242 76 Q 62 68 38 36 Z"
           fill={waterDeep}
           opacity="0.35"
         />
         {/* Shimmering animated ripples */}
         <g stroke={waterLight} strokeWidth="3.5" strokeLinecap="round" fill="none">
-          <path d="M 122 44 Q 210 56 298 44" className="animate-water-ripple" />
+          <path d="M 136 44 Q 242 58 348 44" className="animate-water-ripple" />
           <path
-            d="M 152 56 Q 210 64 268 56"
+            d="M 176 58 Q 242 66 308 58"
             className="animate-water-ripple"
             style={{ animationDelay: '-1s' }}
           />
-          <path d="M 74 42 Q 96 46 112 42" opacity="0.65" />
-          <path d="M 308 42 Q 324 46 346 42" opacity="0.65" />
+          <path d="M 86 42 Q 112 46 130 42" opacity="0.65" />
+          <path d="M 358 42 Q 378 46 400 42" opacity="0.65" />
         </g>
-        {/* Cute floating lily pad & pink lotus */}
-        <g transform="translate(86 50)">
+        {/* Floating lily pads & lotus flower */}
+        <g transform="translate(106 52)">
           <ellipse cx="0" cy="0" rx="22" ry="9" fill={isNight ? '#065F46' : '#22C55E'} />
           <polygon points="0,0 18,-6 22,2" fill={waterMid} />
           <circle cx="-4" cy="-3" r="5" fill="#F472B6" />
           <circle cx="3" cy="-4" r="4.5" fill="#FB7185" />
           <circle cx="-1" cy="-5" r="2.2" fill="#FEF08A" />
         </g>
-        <g transform="translate(332 48)">
-          <ellipse cx="0" cy="0" rx="18" ry="7.5" fill={isNight ? '#047857' : '#16A34A'} />
-          <polygon points="0,0 -14,-5 -18,2" fill={waterMid} />
+        <g transform="translate(384 50)">
+          <ellipse cx="0" cy="0" rx="19" ry="7.5" fill={isNight ? '#047857' : '#16A34A'} />
+          <polygon points="0,0 -15,-5 -19,2" fill={waterMid} />
         </g>
       </svg>
     </div>
@@ -553,7 +657,7 @@ export default function JungleGame({
       lastVacated: SpotId | null
     ): SpotId => {
       if (isWaterAnimal(animalId)) {
-        return 'water-lake';
+        return 'water';
       }
       const occupiedSpots = new Set(
         occupied.filter((p) => p.spotId !== evictedSpot).map((p) => p.spotId)
@@ -570,11 +674,11 @@ export default function JungleGame({
   );
 
   const getHidingHint = useCallback((spotId: SpotId): string => {
-    if (spotId === 'water-lake') {
+    if (spotId === 'water') {
       return "Someone's hiding in the water!";
     }
-    if (spotId === 'tree-left' || spotId === 'tree-right') {
-      return "Someone's hiding behind the tree!";
+    if (spotId === 'trees') {
+      return "Someone's hiding behind the trees!";
     }
     return "Someone's hiding under the bushes!";
   }, []);
@@ -599,7 +703,7 @@ export default function JungleGame({
         nextId,
         activeItems,
         nextEvicted ? nextEvicted.spotId : null,
-        lastVacated
+        nextEvicted ? nextEvicted.spotId : lastVacated
       );
     },
     [chooseSpotForAnimal]
@@ -608,7 +712,7 @@ export default function JungleGame({
   const [peeks, setPeeks] = useState<PeekingAnimal[]>(() => {
     // Start with 1 animal peeking silently (sound plays on tap/click!)
     const initialAnimal = pickNextAnimal([], 1);
-    const initialSpot: SpotId = isWaterAnimal(initialAnimal.id) ? 'water-lake' : 'bush-mid-left';
+    const initialSpot: SpotId = isWaterAnimal(initialAnimal.id) ? 'water' : 'bushes';
     return [
       {
         uid: `peek-init-${Date.now()}`,
@@ -625,7 +729,7 @@ export default function JungleGame({
   const [rustlingSpots, setRustlingSpots] = useState<Record<string, number>>({});
   const [splashKey, setSplashKey] = useState(0);
   const [revealText, setRevealText] = useState<string | null>(null);
-  const nextSpotRef = useRef<SpotId>('bush-mid-right');
+  const nextSpotRef = useRef<SpotId>('trees');
   const [hintText, setHintText] = useState<string>(() => {
     const firstNext = peekUpcomingSpot(peeks, 2, null);
     nextSpotRef.current = firstNext;
@@ -660,7 +764,7 @@ export default function JungleGame({
   }, []);
 
   const triggerRustle = useCallback((spotId: SpotId) => {
-    if (spotId === 'water-lake') {
+    if (spotId === 'water') {
       setSplashKey((k) => k + 1);
     } else {
       setRustlingSpots((prev) => ({ ...prev, [spotId]: (prev[spotId] || 0) + 1 }));
@@ -706,8 +810,8 @@ export default function JungleGame({
     const nextAnimal = pickNextAnimal(remainingActiveIds, nextTurn);
 
     const chosenSpotId: SpotId = isWaterAnimal(nextAnimal.id)
-      ? 'water-lake'
-      : nextSpotRef.current !== 'water-lake'
+      ? 'water'
+      : nextSpotRef.current !== 'water'
       ? nextSpotRef.current
       : chooseSpotForAnimal(
           nextAnimal.id,
@@ -826,7 +930,7 @@ export default function JungleGame({
     lastVacatedSpotRef.current = null;
 
     const firstAnimal = pickNextAnimal([], 1);
-    const firstSpot: SpotId = isWaterAnimal(firstAnimal.id) ? 'water-lake' : 'bush-mid-left';
+    const firstSpot: SpotId = isWaterAnimal(firstAnimal.id) ? 'water' : 'bushes';
     const newUid = `peek-reset-${Date.now()}-${++uidCounterRef.current}`;
     const fresh: PeekingAnimal[] = [
       {
@@ -888,9 +992,6 @@ export default function JungleGame({
     }
     if (direction === 'right') {
       return phase === 'active' ? 'animate-peek-right-in' : 'animate-peek-right-out';
-    }
-    if (direction === 'left') {
-      return phase === 'active' ? 'animate-peek-left-in' : 'animate-peek-left-out';
     }
     return phase === 'active' ? 'animate-peek-up-in' : 'animate-peek-up-out';
   };
@@ -989,34 +1090,144 @@ export default function JungleGame({
         </div>
       </header>
 
-      {/* Sky + Layered Jungle + Waterfall Lake + Peeking Hiding Spots */}
+      {/* Sky + Layered Jungle + Tall Side Waterfall & Lake + 3 Hiding Zones */}
       <JungleBackground
         isNightMode={isNightMode}
         onToggleNightMode={onToggleNightMode}
         isRaining={isRaining}
         onToggleRain={onToggleRain}
       >
-        {HIDING_SPOTS.map((spot) => {
-          const spotPeeks = peeks.filter((p) => p.spotId === spot.id);
-          const rustleKey = rustlingSpots[spot.id] || 0;
+        {/* Centered responsive stage keeps the 3 zones harmoniously grouped on widescreens */}
+        <div className="relative w-full h-full max-w-[1440px] mx-auto pointer-events-none">
+          {HIDING_SPOTS.map((spot) => {
+            const spotPeeks = peeks.filter((p) => p.spotId === spot.id);
+            const rustleKey = rustlingSpots[spot.id] || 0;
 
-          if (spot.kind === 'water') {
+            if (spot.kind === 'water') {
+              return (
+                <div
+                  key={spot.id}
+                  className="absolute pointer-events-none select-none"
+                  style={{ ...spot.style, zIndex: spot.zIndex }}
+                >
+                  {/* Tall waterfall cliff & back lake basin */}
+                  <div className="relative z-[1]">
+                    <LakeBackSvg isNight={isNightMode} />
+                  </div>
+
+                  {/* Water animals popping up in the wide lake area left of the waterfall */}
+                  {spotPeeks.map((peek) => (
+                    <div
+                      key={peek.uid}
+                      className={`absolute left-[42%] bottom-[6%] z-[2] ${getPeekAnimClass(
+                        spot.direction,
+                        peek.phase
+                      )}`}
+                    >
+                      <div
+                        onClick={(e) => handleAnimalClick(e, peek)}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        title={`Tap ${peek.animal.name}!`}
+                        className="pointer-events-auto cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+                      >
+                        <AnimalFigure
+                          id={peek.animal.id}
+                          variant="full"
+                          isCelebrating={peek.isCelebrating}
+                          className="!w-32 !h-32 sm:!w-40 sm:!h-40 md:!w-48 md:!h-48 lg:!w-56 lg:!h-56 xl:!w-64 xl:!h-64"
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Front shoreline, ripples, lily pads & splash animation */}
+                  <div className="absolute bottom-0 right-0 z-[3]">
+                    <LakeFrontSvg isNight={isNightMode} splashKey={splashKey} />
+                  </div>
+
+                  {/* Label anchored right above the animal's head, always above water */}
+                  {spotPeeks
+                    .filter((p) => p.showBubble)
+                    .map((peek) => (
+                      <div
+                        key={`label-${peek.uid}-${peek.bubbleKey}`}
+                        className="absolute left-[42%] bottom-[6%] z-[35] pointer-events-none -translate-x-1/2 w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 xl:w-64 xl:h-64"
+                      >
+                        <div className="absolute -top-7 sm:-top-9 left-1/2 whitespace-nowrap px-3.5 py-1 rounded-full bg-white/95 border-2 border-emerald-400 shadow-lg text-emerald-950 font-['Fredoka'] font-bold text-sm sm:text-base animate-pop-bubble">
+                          {peek.animal.name}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              );
+            }
+
+            if (spot.kind === 'tree') {
+              return (
+                <div
+                  key={spot.id}
+                  className="absolute pointer-events-none select-none"
+                  style={{ ...spot.style, zIndex: spot.zIndex }}
+                >
+                  {spotPeeks.map((peek) => (
+                    <div
+                      key={peek.uid}
+                      className={`absolute bottom-[6%] left-[60%] z-[1] ${getPeekAnimClass(
+                        spot.direction,
+                        peek.phase
+                      )}`}
+                    >
+                      <div
+                        onClick={(e) => handleAnimalClick(e, peek)}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        title={`Tap ${peek.animal.name}!`}
+                        className="pointer-events-auto cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+                      >
+                        <AnimalFigure
+                          id={peek.animal.id}
+                          variant="full"
+                          isCelebrating={peek.isCelebrating}
+                          className="!w-32 !h-32 sm:!w-40 sm:!h-40 md:!w-48 md:!h-48 lg:!w-56 lg:!h-56 xl:!w-64 xl:!h-64"
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  <div
+                    key={`tree-${rustleKey}`}
+                    className={`relative z-[2] ${rustleKey > 0 ? 'animate-bush-rustle' : ''}`}
+                  >
+                    <TreeGroveSvg isNight={isNightMode} />
+                  </div>
+
+                  {/* Label sibling at z-[35] so it ALWAYS renders on top of palm trunks & fronds */}
+                  {spotPeeks
+                    .filter((p) => p.showBubble)
+                    .map((peek) => (
+                      <div
+                        key={`label-${peek.uid}-${peek.bubbleKey}`}
+                        className="absolute bottom-[6%] left-[60%] z-[35] pointer-events-none w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 xl:w-64 xl:h-64"
+                      >
+                        <div className="absolute -top-7 sm:-top-9 left-1/2 whitespace-nowrap px-3.5 py-1 rounded-full bg-white/95 border-2 border-emerald-400 shadow-lg text-emerald-950 font-['Fredoka'] font-bold text-sm sm:text-base animate-pop-bubble">
+                          {peek.animal.name}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              );
+            }
+
+            // Middle bush cluster hiding spot
             return (
               <div
                 key={spot.id}
                 className="absolute -translate-x-1/2 pointer-events-none select-none"
                 style={{ ...spot.style, zIndex: spot.zIndex }}
               >
-                {/* Waterfall cliff & back water surface */}
-                <div className="relative z-[1]">
-                  <LakeBackSvg isNight={isNightMode} />
-                </div>
-
-                {/* Water animals swimming in the lake */}
                 {spotPeeks.map((peek) => (
                   <div
                     key={peek.uid}
-                    className={`absolute left-1/2 bottom-[6%] z-[2] ${getPeekAnimClass(
+                    className={`absolute left-1/2 bottom-[36%] z-[1] ${getPeekAnimClass(
                       spot.direction,
                       peek.phase
                     )}`}
@@ -1031,81 +1242,26 @@ export default function JungleGame({
                         id={peek.animal.id}
                         variant="full"
                         isCelebrating={peek.isCelebrating}
-                        className="!w-36 !h-36 sm:!w-48 sm:!h-48 md:!w-56 md:!h-56"
-                      />
-                    </div>
-                  </div>
-                ))}
-
-                {/* Front shoreline, ripples, lily pads & splash animation */}
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-[3]">
-                  <LakeFrontSvg isNight={isNightMode} splashKey={splashKey} />
-                </div>
-
-                {/* Label anchored right above the animal's head, always above water */}
-                {spotPeeks
-                  .filter((p) => p.showBubble)
-                  .map((peek) => (
-                    <div
-                      key={`label-${peek.uid}-${peek.bubbleKey}`}
-                      className="absolute left-1/2 bottom-[6%] z-[35] pointer-events-none -translate-x-1/2 w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56"
-                    >
-                      <div className="absolute -top-7 sm:-top-9 left-1/2 whitespace-nowrap px-3.5 py-1 rounded-full bg-white/95 border-2 border-emerald-400 shadow-lg text-emerald-950 font-['Fredoka'] font-bold text-sm sm:text-base animate-pop-bubble">
-                        {peek.animal.name}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            );
-          }
-
-          if (spot.kind === 'tree') {
-            const isLeftTree = spot.id === 'tree-left';
-            return (
-              <div
-                key={spot.id}
-                className="absolute pointer-events-none select-none"
-                style={{ ...spot.style, zIndex: spot.zIndex }}
-              >
-                {spotPeeks.map((peek) => (
-                  <div
-                    key={peek.uid}
-                    className={`absolute top-[46%] ${
-                      isLeftTree ? 'left-[34%]' : 'right-[34%]'
-                    } z-[1] ${getPeekAnimClass(spot.direction, peek.phase)}`}
-                  >
-                    <div
-                      onClick={(e) => handleAnimalClick(e, peek)}
-                      onDoubleClick={(e) => e.stopPropagation()}
-                      title={`Tap ${peek.animal.name}!`}
-                      className="pointer-events-auto cursor-pointer hover:scale-105 active:scale-95 transition-transform"
-                    >
-                      <AnimalFigure
-                        id={peek.animal.id}
-                        variant="full"
-                        isCelebrating={peek.isCelebrating}
-                        className="!w-36 !h-36 sm:!w-48 sm:!h-48 md:!w-56 md:!h-56"
+                        className="!w-32 !h-32 sm:!w-40 sm:!h-40 md:!w-48 md:!h-48 lg:!w-56 lg:!h-56 xl:!w-64 xl:!h-64"
                       />
                     </div>
                   </div>
                 ))}
 
                 <div
-                  key={`tree-${rustleKey}`}
+                  key={`bush-${rustleKey}`}
                   className={`relative z-[2] ${rustleKey > 0 ? 'animate-bush-rustle' : ''}`}
                 >
-                  <PalmTreeSvg isNight={isNightMode} flip={!isLeftTree} />
+                  <BushClusterSvg isNight={isNightMode} />
                 </div>
 
-                {/* Label sibling at z-[35] so it ALWAYS renders on top of palm trunk & fronds */}
+                {/* Label anchored right above the animal's head, always above bush cluster */}
                 {spotPeeks
                   .filter((p) => p.showBubble)
                   .map((peek) => (
                     <div
                       key={`label-${peek.uid}-${peek.bubbleKey}`}
-                      className={`absolute top-[46%] ${
-                        isLeftTree ? 'left-[34%]' : 'right-[34%]'
-                      } -translate-y-1/2 z-[35] pointer-events-none w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56`}
+                      className="absolute left-1/2 bottom-[36%] -translate-x-1/2 z-[35] pointer-events-none w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 xl:w-64 xl:h-64"
                     >
                       <div className="absolute -top-7 sm:-top-9 left-1/2 whitespace-nowrap px-3.5 py-1 rounded-full bg-white/95 border-2 border-emerald-400 shadow-lg text-emerald-950 font-['Fredoka'] font-bold text-sm sm:text-base animate-pop-bubble">
                         {peek.animal.name}
@@ -1114,62 +1270,8 @@ export default function JungleGame({
                   ))}
               </div>
             );
-          }
-
-          // Bush hiding spot
-          return (
-            <div
-              key={spot.id}
-              className="absolute -translate-x-1/2 pointer-events-none select-none"
-              style={{ ...spot.style, zIndex: spot.zIndex }}
-            >
-              {spotPeeks.map((peek) => (
-                <div
-                  key={peek.uid}
-                  className={`absolute left-1/2 bottom-[30%] z-[1] ${getPeekAnimClass(
-                    spot.direction,
-                    peek.phase
-                  )}`}
-                >
-                  <div
-                    onClick={(e) => handleAnimalClick(e, peek)}
-                    onDoubleClick={(e) => e.stopPropagation()}
-                    title={`Tap ${peek.animal.name}!`}
-                    className="pointer-events-auto cursor-pointer hover:scale-105 active:scale-95 transition-transform"
-                  >
-                    <AnimalFigure
-                      id={peek.animal.id}
-                      variant="full"
-                      isCelebrating={peek.isCelebrating}
-                      className="!w-36 !h-36 sm:!w-48 sm:!h-48 md:!w-56 md:!h-56"
-                    />
-                  </div>
-                </div>
-              ))}
-
-              <div
-                key={`bush-${rustleKey}`}
-                className={`relative z-[2] ${rustleKey > 0 ? 'animate-bush-rustle' : ''}`}
-              >
-                <BushSvg isNight={isNightMode} flowerColor={spot.flowerColor} />
-              </div>
-
-              {/* Label anchored right above the animal's head, always above bush */}
-              {spotPeeks
-                .filter((p) => p.showBubble)
-                .map((peek) => (
-                  <div
-                    key={`label-${peek.uid}-${peek.bubbleKey}`}
-                    className="absolute left-1/2 bottom-[30%] -translate-x-1/2 z-[35] pointer-events-none w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56"
-                  >
-                    <div className="absolute -top-7 sm:-top-9 left-1/2 whitespace-nowrap px-3.5 py-1 rounded-full bg-white/95 border-2 border-emerald-400 shadow-lg text-emerald-950 font-['Fredoka'] font-bold text-sm sm:text-base animate-pop-bubble">
-                      {peek.animal.name}
-                    </div>
-                  </div>
-                ))}
-            </div>
-          );
-        })}
+          })}
+        </div>
       </JungleBackground>
     </div>
   );

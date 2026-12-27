@@ -80,17 +80,17 @@ export const JungleBackground: React.FC<JungleBackgroundProps> = ({
         </g>
       </svg>
 
-      {/* Subtle Fireflies at Night */}
+      {/* Subtle Fireflies at Night framing the 3 zones (trees left, bushes mid, waterfall right) */}
       {isNight && (
         <div className="absolute inset-0 pointer-events-none z-[18]">
           {[
-            { top: '58%', left: '16%', delay: '0s' },
-            { top: '65%', left: '37%', delay: '0.8s' },
-            { top: '54%', left: '53%', delay: '1.4s' },
-            { top: '62%', left: '72%', delay: '0.4s' },
-            { top: '70%', left: '88%', delay: '1.9s' },
-            { top: '48%', left: '26%', delay: '2.1s' },
-            { top: '50%', left: '82%', delay: '1.1s' },
+            { top: '54%', left: '12%', delay: '0s' },
+            { top: '66%', left: '24%', delay: '0.8s' },
+            { top: '62%', left: '44%', delay: '1.4s' },
+            { top: '58%', left: '54%', delay: '0.4s' },
+            { top: '52%', left: '78%', delay: '1.9s' },
+            { top: '68%', left: '86%', delay: '1.1s' },
+            { top: '40%', left: '88%', delay: '2.1s' },
           ].map((f, i) => (
             <div
               key={i}

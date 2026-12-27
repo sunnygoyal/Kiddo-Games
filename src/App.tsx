@@ -34,14 +34,67 @@ function setPageFavicon(href: string) {
   link.href = href;
 }
 
+const STORAGE_KEY_SOUND = 'kiddo_games_sound_enabled';
+const STORAGE_KEY_NIGHT = 'kiddo_games_night_mode';
+const STORAGE_KEY_RAIN = 'kiddo_games_is_raining';
+
+function loadBoolSetting(key: string, defaultValue: boolean): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(key);
+      if (raw === 'true') return true;
+      if (raw === 'false') return false;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return defaultValue;
+}
+
+function saveBoolSetting(key: string, value: boolean) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(key, String(value));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState<ActiveRoute>(() =>
     typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : 'hub'
   );
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState<boolean>(() =>
+    loadBoolSetting(STORAGE_KEY_SOUND, true)
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isNightMode, setIsNightMode] = useState(false);
-  const [isRaining, setIsRaining] = useState(false);
+  const [isNightMode, setIsNightMode] = useState<boolean>(() =>
+    loadBoolSetting(STORAGE_KEY_NIGHT, false)
+  );
+  const [isRaining, setIsRaining] = useState<boolean>(() =>
+    loadBoolSetting(STORAGE_KEY_RAIN, false)
+  );
+
+  // Sync audio mute state on mount and whenever toggled
+  useEffect(() => {
+    setSoundEnabled(soundOn);
+    if (!soundOn) {
+      stopRainSound();
+    }
+    saveBoolSetting(STORAGE_KEY_SOUND, soundOn);
+  }, [soundOn]);
+
+  useEffect(() => {
+    saveBoolSetting(STORAGE_KEY_NIGHT, isNightMode);
+  }, [isNightMode]);
+
+  useEffect(() => {
+    if (!isRaining) {
+      stopRainSound();
+    }
+    saveBoolSetting(STORAGE_KEY_RAIN, isRaining);
+  }, [isRaining]);
 
   // Preload animal sounds once for all games
   useEffect(() => {

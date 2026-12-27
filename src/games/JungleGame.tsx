@@ -8,7 +8,7 @@ import { playAnimalSound, getAudioContext } from '../utils/audio';
 
 const MAX_PEEKING = 2;
 const EXIT_ANIM_MS = 410;
-const MIN_SPAWN_DELAY_MS = 1000;
+const MIN_SPAWN_DELAY_MS = 2000;
 // Enforce strictly > 4 turns between water animals (so after a water animal hides on turn t+4,
 // there is at least 1 turn with an empty lake before the next water animal appears on turn t+5).
 const MIN_WATER_DISTANCE = 5;
@@ -142,7 +142,9 @@ function saveJungleQueue(ids: AnimalId[]) {
   }
 }
 
-type SpotId = 'trees' | 'bushes' | 'water';
+const WIDE_BUSH_BREAKPOINT_PX = 1360;
+
+type SpotId = 'trees' | 'bushes' | 'bushes2' | 'water';
 
 type PeekDirection = 'up' | 'right' | 'water';
 
@@ -152,9 +154,10 @@ interface HidingSpot {
   direction: PeekDirection;
   style: React.CSSProperties;
   zIndex: number;
+  mirrored?: boolean;
 }
 
-const HIDING_SPOTS: HidingSpot[] = [
+const COMPACT_HIDING_SPOTS: HidingSpot[] = [
   {
     id: 'trees',
     kind: 'tree',
@@ -178,7 +181,45 @@ const HIDING_SPOTS: HidingSpot[] = [
   },
 ];
 
-const LAND_SPOTS: HidingSpot[] = HIDING_SPOTS.filter((s) => s.kind !== 'water');
+const WIDE_HIDING_SPOTS: HidingSpot[] = [
+  {
+    id: 'trees',
+    kind: 'tree',
+    direction: 'right',
+    style: { left: '0%', bottom: '8%' },
+    zIndex: 9,
+  },
+  {
+    id: 'bushes',
+    kind: 'bush',
+    direction: 'up',
+    style: { left: '40%', bottom: '6%' },
+    zIndex: 11,
+  },
+  {
+    id: 'bushes2',
+    kind: 'bush',
+    direction: 'up',
+    style: { left: '60%', bottom: '2.5%' },
+    zIndex: 13,
+    mirrored: true,
+  },
+  {
+    id: 'water',
+    kind: 'water',
+    direction: 'water',
+    style: { right: '0%', bottom: '2%' },
+    zIndex: 8,
+  },
+];
+
+function getHidingSpots(isWide: boolean): HidingSpot[] {
+  return isWide ? WIDE_HIDING_SPOTS : COMPACT_HIDING_SPOTS;
+}
+
+function getLandSpots(isWide: boolean): HidingSpot[] {
+  return getHidingSpots(isWide).filter((s) => s.kind !== 'water');
+}
 
 interface PeekingAnimal {
   uid: string;
@@ -353,7 +394,11 @@ const TreeGroveSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
 };
 
 /** Wide multi-bush cluster in the middle area with bright jungle flowers */
-const BushClusterSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
+const BushClusterSvg: React.FC<{
+  isNight: boolean;
+  compact?: boolean;
+  mirrored?: boolean;
+}> = ({ isNight, compact = false, mirrored = false }) => {
   const bushDeep = isNight ? '#052E16' : '#166534';
   const bushDark = isNight ? '#064E3B' : '#15803D';
   const bushMid = isNight ? '#065F46' : '#16A34A';
@@ -363,7 +408,11 @@ const BushClusterSvg: React.FC<{ isNight: boolean }> = ({ isNight }) => {
   return (
     <svg
       viewBox="0 0 380 155"
-      className="w-[260px] sm:w-[320px] md:w-[370px] lg:w-[410px] h-auto drop-shadow-xl"
+      className={`${
+        compact
+          ? 'w-[280px] xl:w-[310px] 2xl:w-[340px]'
+          : 'w-[260px] sm:w-[320px] md:w-[370px] lg:w-[410px]'
+      } h-auto drop-shadow-xl ${mirrored ? '-scale-x-100' : ''}`}
     >
       {/* Side fern tips */}
       <path d="M 32 126 Q 4 86 0 100 Q 18 118 46 138 Z" fill={bushDeep} />
@@ -605,6 +654,11 @@ export default function JungleGame({
     queue: loadJungleQueue(),
     justCompletedCycle: false,
   });
+  const [isWideDisplay, setIsWideDisplay] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= WIDE_BUSH_BREAKPOINT_PX : false
+  );
+  const isWideRef = useRef<boolean>(isWideDisplay);
+  isWideRef.current = isWideDisplay;
   const turnRef = useRef<number>(1);
   const lastWaterTurnRef = useRef<number>(-999);
 
@@ -659,12 +713,13 @@ export default function JungleGame({
       if (isWaterAnimal(animalId)) {
         return 'water';
       }
+      const landSpots = getLandSpots(isWideRef.current);
       const occupiedSpots = new Set(
         occupied.filter((p) => p.spotId !== evictedSpot).map((p) => p.spotId)
       );
-      let freeSpots = LAND_SPOTS.filter((s) => !occupiedSpots.has(s.id));
+      let freeSpots = landSpots.filter((s) => !occupiedSpots.has(s.id));
       if (freeSpots.length === 0) {
-        freeSpots = LAND_SPOTS.filter((s) => !evictedSpot || s.id !== evictedSpot);
+        freeSpots = landSpots.filter((s) => !evictedSpot || s.id !== evictedSpot);
       }
       const preferred = freeSpots.filter((s) => s.id !== lastVacated);
       const pool = preferred.length > 0 ? preferred : freeSpots;
@@ -746,6 +801,34 @@ export default function JungleGame({
   const bubbleTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const uidCounterRef = useRef(0);
+
+  useEffect(() => {
+    const onResize = () => {
+      const wide = window.innerWidth >= WIDE_BUSH_BREAKPOINT_PX;
+      if (wide === isWideRef.current) return;
+      isWideRef.current = wide;
+      setIsWideDisplay(wide);
+      if (!wide) {
+        // Collapse any animal peeking at the second bush into a FREE land spot (preferring trees if bushes is occupied)
+        setPeeks((prev) => {
+          if (!prev.some((p) => p.spotId === 'bushes2')) return prev;
+          const activeSpots = new Set(
+            prev.filter((p) => p.phase === 'active' && p.spotId !== 'bushes2').map((p) => p.spotId)
+          );
+          const fallbackSpot: SpotId =
+            activeSpots.has('bushes') && !activeSpots.has('trees') ? 'trees' : 'bushes';
+          return prev.map((p) =>
+            p.spotId === 'bushes2' ? { ...p, spotId: fallbackSpot } : p
+          );
+        });
+        if (nextSpotRef.current === 'bushes2') {
+          nextSpotRef.current = 'bushes';
+        }
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const initial = peeksRef.current[0];
@@ -1039,9 +1122,9 @@ export default function JungleGame({
         isRaining={isRaining}
         onToggleRain={onToggleRain}
       >
-        {/* Centered responsive stage keeps the 3 zones harmoniously grouped on widescreens */}
-        <div className="relative w-full h-full max-w-[1440px] mx-auto pointer-events-none">
-          {HIDING_SPOTS.map((spot) => {
+        {/* Centered responsive stage keeps all zones harmoniously grouped on widescreens */}
+        <div className="relative w-full h-full max-w-[1680px] mx-auto pointer-events-none">
+          {getHidingSpots(isWideDisplay).map((spot) => {
             const spotPeeks = peeks.filter((p) => p.spotId === spot.id);
             const rustleKey = rustlingSpots[spot.id] || 0;
 
@@ -1194,7 +1277,11 @@ export default function JungleGame({
                   key={`bush-${rustleKey}`}
                   className={`relative z-[2] ${rustleKey > 0 ? 'animate-bush-rustle' : ''}`}
                 >
-                  <BushClusterSvg isNight={isNightMode} />
+                  <BushClusterSvg
+                    isNight={isNightMode}
+                    compact={isWideDisplay}
+                    mirrored={spot.mirrored}
+                  />
                 </div>
 
                 {/* Label anchored right above the animal's head, always above bush cluster */}

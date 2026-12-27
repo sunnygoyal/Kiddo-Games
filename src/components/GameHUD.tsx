@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Maximize, Minimize, RotateCcw, Compass, Square, LayoutGrid, Pause, Play, Settings } from 'lucide-react';
+import { Volume2, VolumeX, Maximize, Minimize, RotateCcw, Compass, Square, LayoutGrid, Pause, Play, Settings, Home } from 'lucide-react';
 import { GameStage, ActiveCart, GameMode } from '../types';
 import { AnimalCycleProgress } from '../data/animals';
 import { GameModeModal } from './GameModeModal';
@@ -23,6 +23,7 @@ interface GameHUDProps {
   onStartTour: () => void;
   onEndTour: () => void;
   onToggleTourPause?: () => void;
+  onBackToHub?: () => void;
 }
 
 export const GameHUD: React.FC<GameHUDProps> = ({
@@ -44,6 +45,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onStartTour,
   onEndTour,
   onToggleTourPause,
+  onBackToHub,
 }) => {
   const [isModeModalOpen, setIsModeModalOpen] = useState(false);
 
@@ -103,9 +105,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   const getWordmarkTitle = () => {
     switch (gameMode) {
       case 'alphabets':
-        return '🔤 Alphabet Train';
+        return '🚂 Alphabet Train';
       case 'vehicles':
-        return '🚗 Vehicle Train';
+        return '🚂 Vehicle Train';
       case 'animals':
       default:
         return '🚂 Animal Train';
@@ -128,9 +130,21 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
   return (
     <>
-      <header className="relative z-30 flex items-center justify-between px-2 sm:px-6 py-2 sm:py-2.5 bg-white/90 backdrop-blur-md border-b border-amber-200 shadow-sm gap-2">
-        {/* Zone 1: Wordmark & Game Mode Switcher Menu */}
+      <header className="relative z-40 flex items-center justify-between px-2 sm:px-6 py-2 sm:py-2.5 bg-white/90 backdrop-blur-md border-b border-amber-200 shadow-sm gap-2">
+        {/* Zone 1: Home Button, Wordmark & Game Mode Switcher Menu */}
         <div className="flex items-center gap-1.5 sm:gap-3">
+          {onBackToHub && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onBackToHub();
+              }}
+              title="Back to Games Hub"
+              className="p-1.5 sm:p-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-200 text-amber-900 transition-all active:scale-95 shrink-0"
+            >
+              <Home className="w-4 h-4" />
+            </button>
+          )}
           <span className="text-base sm:text-xl font-black tracking-tight text-amber-950 font-['Fredoka'] whitespace-nowrap">
             {getWordmarkTitle()}
           </span>
@@ -190,7 +204,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
         {/* Zone 2: Toddler Instruction & Progress */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <div className="px-2.5 sm:px-4 py-1 bg-amber-100/90 text-amber-900 rounded-full font-semibold text-xs sm:text-sm border border-amber-300 shadow-inner max-w-[200px] xs:max-w-none truncate">
+          <div className="px-2.5 sm:px-4 py-1 bg-amber-100/90 text-amber-900 rounded-full font-semibold text-xs sm:text-sm border border-amber-300 shadow-inner max-w-[200px] sm:max-w-none truncate">
             {getPromptText()}
           </div>
           {!isTourMode && (

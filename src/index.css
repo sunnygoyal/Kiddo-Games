@@ -144,4 +144,436 @@
   transform-origin: center center;
 }
 
+@keyframes peekUpIn {
+  0% {
+    transform: translate(-50%, 62%) scale(0.82);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-50%, -8%) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes peekUpOut {
+  0% {
+    transform: translate(-50%, 0%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 68%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes peekRightIn {
+  0% {
+    transform: translate(-75%, -50%) scale(0.82) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(6%, -50%) scale(1.04) rotate(5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0%, -50%) scale(1) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes peekRightOut {
+  0% {
+    transform: translate(0%, -50%) scale(1) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-75%, -50%) scale(0.8) rotate(-10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes peekLeftIn {
+  0% {
+    transform: translate(75%, -50%) scale(0.82) rotate(8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-6%, -50%) scale(1.04) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0%, -50%) scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes peekLeftOut {
+  0% {
+    transform: translate(0%, -50%) scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(75%, -50%) scale(0.8) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bushRustle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.04, 0.97) rotate(-2deg);
+  }
+  55% {
+    transform: scale(0.98, 1.03) rotate(2deg);
+  }
+  80% {
+    transform: scale(1.02, 0.99) rotate(-1deg);
+  }
+}
+
+@keyframes popBubble {
+  0% {
+    transform: translate(-50%, 10px) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, 0) scale(1.08);
+    opacity: 1;
+  }
+  35%, 80% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -12px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes swayGentle {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.animate-peek-up-in {
+  animation: peekUpIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-peek-up-out {
+  animation: peekUpOut 0.38s ease-in forwards;
+}
+.animate-peek-right-in {
+  animation: peekRightIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-peek-right-out {
+  animation: peekRightOut 0.38s ease-in forwards;
+}
+.animate-peek-left-in {
+  animation: peekLeftIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-peek-left-out {
+  animation: peekLeftOut 0.38s ease-in forwards;
+}
+.animate-bush-rustle {
+  animation: bushRustle 0.48s ease-in-out;
+  transform-origin: bottom center;
+}
+.animate-pop-bubble {
+  animation: popBubble 2.1s ease-out forwards;
+}
+.animate-sway-gentle {
+  animation: swayGentle 4.5s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes waterfallFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes waterPopIn {
+  0% {
+    transform: translate(-50%, 66%) scale(0.8);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(-50%, -10%) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes waterPopOut {
+  0% {
+    transform: translate(-50%, 0%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 70%) scale(0.78);
+    opacity: 0;
+  }
+}
+
+@keyframes waterRipple {
+  0% {
+    transform: scaleX(0.92);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleX(1.08);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scaleX(0.92);
+    opacity: 0.85;
+  }
+}
+
+@keyframes waterSplash {
+  0% {
+    transform: translate(-50%, 0) scale(0.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -18px) scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-waterfall-flow {
+  stroke-dasharray: 14 8;
+  animation: waterfallFlow 0.75s linear infinite;
+}
+
+.animate-water-pop-in {
+  animation: waterPopIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-water-pop-out {
+  animation: waterPopOut 0.4s ease-in forwards;
+}
+
+.animate-water-ripple {
+  animation: waterRipple 2.4s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-water-splash {
+  animation: waterSplash 0.6s ease-out forwards;
+  transform-origin: center bottom;
+}
+
+@keyframes rocketFlame {
+  0%, 100% {
+    transform: scaleY(0.9) scaleX(0.95);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scaleY(1.22) scaleX(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes rocketIdleBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes parachuteSway {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes rocketSlideIn {
+  0% {
+    transform: translateX(-180px);
+    opacity: 0;
+  }
+  75% {
+    transform: translateX(8px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-rocket-flame {
+  animation: rocketFlame 0.14s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-rocket-idle {
+  animation: rocketIdleBob 2.2s ease-in-out infinite;
+}
+
+.animate-parachute-sway {
+  animation: parachuteSway 2.1s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-rocket-slide-in {
+  animation: rocketSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes hubTrainChug {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(1.5deg);
+  }
+}
+
+@keyframes hubSteamPuff {
+  0% {
+    transform: translate(0, 0) scale(0.45);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(16px, -30px) scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes hubTreeShake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-9deg);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes hubLeafFlutterLeft {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-18px, 22px) rotate(-55deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hubLeafFlutterRight {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(20px, 20px) rotate(60deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hubRocketHover {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(2px, -4px) rotate(1.5deg);
+  }
+  75% {
+    transform: translate(1px, -6px) rotate(-1.5deg);
+  }
+}
+
+@keyframes hubRocketSmoke {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(-22px, 22px) scale(1.45);
+    opacity: 0;
+  }
+}
+
+.group:hover .hub-anim-train {
+  animation: hubTrainChug 0.48s ease-in-out infinite;
+}
+.group:hover .hub-anim-steam-1 {
+  animation: hubSteamPuff 1.05s ease-out infinite;
+}
+.group:hover .hub-anim-steam-2 {
+  animation: hubSteamPuff 1.05s ease-out 0.35s infinite;
+}
+.group:hover .hub-anim-steam-3 {
+  animation: hubSteamPuff 1.05s ease-out 0.7s infinite;
+}
+
+.group:hover .hub-anim-tree {
+  animation: hubTreeShake 0.68s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.group:hover .hub-anim-leaf-1 {
+  animation: hubLeafFlutterLeft 1.2s ease-out infinite;
+}
+.group:hover .hub-anim-leaf-2 {
+  animation: hubLeafFlutterRight 1.2s ease-out 0.45s infinite;
+}
+
+.group:hover .hub-anim-rocket {
+  animation: hubRocketHover 0.36s ease-in-out infinite;
+}
+.group:hover .hub-anim-rsmoke-1 {
+  animation: hubRocketSmoke 0.95s ease-out infinite;
+}
+.group:hover .hub-anim-rsmoke-2 {
+  animation: hubRocketSmoke 0.95s ease-out 0.32s infinite;
+}
+.group:hover .hub-anim-rsmoke-3 {
+  animation: hubRocketSmoke 0.95s ease-out 0.64s infinite;
+}
+
 

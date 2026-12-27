@@ -407,3 +407,84 @@ export function getRandomAnimal(excludeIds: AnimalId[] = []): AnimalData {
   return ALL_ANIMALS[selectedId];
 }
 
+export interface AnimalDeck {
+  getProgress: () => AnimalCycleProgress;
+  reset: () => void;
+  next: (excludeIds?: AnimalId[]) => AnimalData;
+}
+
+/**
+ * Creates an independent non-repeating 29-animal deck persisted under `storageKey`.
+ * Allows games like Jungle Peek to track their own cycle without interfering with Train Game.
+ */
+export function createAnimalDeck(storageKey: string): AnimalDeck {
+  const load = (): AnimalId[] => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter((id): id is AnimalId => ALL_ANIMAL_IDS.includes(id));
+            if (valid.length > 0) return valid;
+          }
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [...ALL_ANIMAL_IDS];
+  };
+
+  const save = (ids: AnimalId[]) => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(storageKey, JSON.stringify(ids));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  let unpickedIds: AnimalId[] = load();
+  let justCompletedCycle = false;
+
+  return {
+    getProgress() {
+      const total = ALL_ANIMAL_IDS.length;
+      if (justCompletedCycle) {
+        return { pickedCount: total, totalCount: total, justCompletedCycle: true };
+      }
+      return {
+        pickedCount: Math.max(0, total - unpickedIds.length),
+        totalCount: total,
+        justCompletedCycle: false,
+      };
+    },
+    reset() {
+      unpickedIds = [...ALL_ANIMAL_IDS];
+      justCompletedCycle = false;
+      save(unpickedIds);
+    },
+    next(excludeIds: AnimalId[] = []) {
+      justCompletedCycle = false;
+      let candidates = unpickedIds.filter((id) => !excludeIds.includes(id));
+      if (candidates.length === 0) {
+        unpickedIds = [...ALL_ANIMAL_IDS];
+        candidates = unpickedIds.filter((id) => !excludeIds.includes(id));
+        if (candidates.length === 0) {
+          candidates = [...ALL_ANIMAL_IDS];
+        }
+      }
+      const selectedId = candidates[Math.floor(Math.random() * candidates.length)];
+      unpickedIds = unpickedIds.filter((id) => id !== selectedId);
+      save(unpickedIds);
+      if (unpickedIds.length === 0) {
+        justCompletedCycle = true;
+      }
+      return ALL_ANIMALS[selectedId];
+    },
+  };
+}
+
+

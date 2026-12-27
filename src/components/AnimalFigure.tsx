@@ -1,20 +1,29 @@
 import React from 'react';
 import { AnimalId } from '../types';
+import { renderFullBodyAnimalSvg, renderDinosaurSvg, renderHorseSvg, renderRhinocerosSvg, renderZebraSvg } from './FullBodyAnimals';
 
 interface AnimalFigureProps {
   id: AnimalId;
   isCelebrating?: boolean;
   className?: string;
+  variant?: 'cart' | 'full';
 }
 
-export const AnimalFigure: React.FC<AnimalFigureProps> = ({ id, isCelebrating = false, className = '' }) => {
+export const AnimalFigure: React.FC<AnimalFigureProps> = ({
+  id,
+  isCelebrating = false,
+  className = '',
+  variant = 'cart',
+}) => {
+  const fullBody = variant === 'full' ? renderFullBodyAnimalSvg(id) : null;
+
   return (
     <div
       className={`relative w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 transition-transform duration-300 filter drop-shadow-lg ${
         isCelebrating ? 'animate-bounce' : 'animate-animal-idle'
       } ${className}`}
     >
-      {renderAnimalSvg(id)}
+      {fullBody ?? renderAnimalSvg(id)}
     </div>
   );
 };
@@ -440,38 +449,7 @@ function renderAnimalSvg(id: AnimalId) {
       );
 
     case 'zebra':
-      return (
-        <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-md">
-          {/* Upright Striped Mane */}
-          <path d="M 58 22 L 56 36 L 72 36 L 70 22 Z" fill="#09090B" />
-          <rect x="58" y="22" width="3" height="14" fill="#FFFFFF" />
-          <rect x="66" y="22" width="3" height="14" fill="#FFFFFF" />
-          {/* Body */}
-          <rect x="26" y="54" width="56" height="38" rx="16" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
-          {/* Body Stripes */}
-          <path d="M 36 54 L 38 78" stroke="#09090B" strokeWidth="3" strokeLinecap="round" />
-          <path d="M 46 54 L 48 82" stroke="#09090B" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M 56 54 L 58 84" stroke="#09090B" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M 68 54 L 70 80" stroke="#09090B" strokeWidth="3" strokeLinecap="round" />
-          {/* Ears */}
-          <ellipse cx="48" cy="28" rx="7" ry="4" fill="#F8FAFC" stroke="#09090B" strokeWidth="1.5" transform="rotate(-30 48 28)" />
-          <ellipse cx="78" cy="28" rx="7" ry="4" fill="#F8FAFC" stroke="#09090B" strokeWidth="1.5" transform="rotate(30 78 28)" />
-          {/* Head */}
-          <ellipse cx="63" cy="38" rx="16" ry="15" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="0.8" />
-          {/* Face Zebra Stripes */}
-          <path d="M 52 30 Q 60 36 54 44" stroke="#09090B" strokeWidth="2.2" fill="none" />
-          <path d="M 74 30 Q 66 36 72 44" stroke="#09090B" strokeWidth="2.2" fill="none" />
-          {/* Eyes */}
-          <circle cx="56" cy="36" r="3.2" fill="#09090B" />
-          <circle cx="57" cy="35" r="1.2" fill="#FFFFFF" />
-          <circle cx="70" cy="36" r="3.2" fill="#09090B" />
-          <circle cx="71" cy="35" r="1.2" fill="#FFFFFF" />
-          {/* Dark Muzzle */}
-          <ellipse cx="63" cy="46" rx="9" ry="6" fill="#18181B" />
-          <circle cx="60" cy="46" r="1.5" fill="#71717A" />
-          <circle cx="66" cy="46" r="1.5" fill="#71717A" />
-        </svg>
-      );
+      return renderZebraSvg(false);
 
     case 'duck':
       return (
@@ -621,66 +599,7 @@ function renderAnimalSvg(id: AnimalId) {
       );
 
     case 'horse':
-      return (
-        <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-md">
-          {/* Muscular Body & Shoulders */}
-          <path d="M 28 88 Q 30 66 44 58 Q 58 54 70 66 Q 74 78 72 88 Z" fill="#8B4513" />
-          <path d="M 30 84 Q 38 68 54 62" stroke="#5C2E0B" strokeWidth="2.5" fill="none" opacity="0.6" />
-
-          {/* Flowing Dark Mane down the neck */}
-          <path d="M 44 26 Q 34 38 32 54 Q 30 68 34 82 Q 42 66 48 48 Q 50 34 46 26 Z" fill="#2D1505" />
-          <path d="M 36 34 Q 28 46 30 58 Q 34 52 40 44 Z" fill="#1C0D03" />
-          <path d="M 32 50 Q 24 64 26 76 Q 30 68 36 60 Z" fill="#1C0D03" />
-
-          {/* Arched Muscular Neck */}
-          <path d="M 42 88 Q 46 58 56 36 Q 66 26 76 28 L 78 48 Q 66 64 68 88 Z" fill="#9A4D17" />
-
-          {/* Forelock Hair Tuft between ears */}
-          <path d="M 64 22 Q 62 30 66 34 Q 68 28 66 22 Z" fill="#2D1505" />
-
-          {/* Equine Ears (Left & Right with inner ear shading) */}
-          <path d="M 54 26 Q 52 10 58 12 Q 62 16 60 26 Z" fill="#8B4513" stroke="#5C2E0B" strokeWidth="1" />
-          <path d="M 55 24 Q 54 14 58 15 Q 60 18 59 24 Z" fill="#D27D46" />
-          <path d="M 66 24 Q 66 8 72 10 Q 75 14 72 25 Z" fill="#8B4513" stroke="#5C2E0B" strokeWidth="1" />
-          <path d="M 67 22 Q 67 12 71 13 Q 73 16 71 23 Z" fill="#D27D46" />
-
-          {/* Realistic Sculpted Equine Head (Cheek & Jawline) */}
-          <path
-            d="M 58 32 Q 72 26 82 28 Q 88 32 86 42 Q 84 50 94 56 Q 98 60 94 66 Q 86 70 80 64 Q 72 64 64 56 Q 58 46 58 32 Z"
-            fill="#9A4D17"
-            stroke="#5C2E0B"
-            strokeWidth="1.2"
-          />
-
-          {/* Masseter Curved Jawline Muscle Shadow */}
-          <ellipse cx="70" cy="46" rx="9" ry="8" fill="#8B4513" opacity="0.7" />
-
-          {/* White Star and Blaze Stripe down forehead & nose */}
-          <polygon points="70,30 73,34 71,37 68,36 67,32" fill="#FFFDF7" />
-          <path d="M 72 37 Q 76 44 80 50 Q 86 54 84 58 Q 80 57 76 52 Q 71 44 72 37 Z" fill="#FFFDF7" />
-
-          {/* Soft Dark Muzzle & Lips */}
-          <path d="M 86 54 Q 96 56 94 65 Q 86 68 82 62 Z" fill="#3B1F0A" />
-          {/* Flared Dark Nostril */}
-          <ellipse cx="89" cy="59" rx="2.2" ry="3.2" fill="#1C0D03" transform="rotate(-15 89 59)" />
-          {/* Mouth Lip Line */}
-          <path d="M 84 64 Q 89 65 92 63" stroke="#1C0D03" strokeWidth="1.2" fill="none" />
-
-          {/* Expressive Horse Eye */}
-          <ellipse cx="68" cy="38" rx="4.5" ry="3.5" fill="#1C0D03" />
-          <circle cx="68" cy="38" r="2.2" fill="#5C2E0B" />
-          <circle cx="68.5" cy="37.5" r="1.4" fill="#0A0502" />
-          <circle cx="69.2" cy="36.8" r="0.9" fill="#FFFFFF" />
-          {/* Brow shadow */}
-          <path d="M 64 34 Q 69 33 74 36" stroke="#451A03" strokeWidth="1.4" fill="none" />
-
-          {/* Hooves with Dark Horn resting firmly on cart rim */}
-          <path d="M 44 80 L 44 88 L 56 88 L 54 80 Z" fill="#9A4D17" />
-          <rect x="43" y="85" width="14" height="4" rx="1.5" fill="#1F1F1F" />
-          <path d="M 64 80 L 64 88 L 76 88 L 74 80 Z" fill="#9A4D17" />
-          <rect x="63" y="85" width="14" height="4" rx="1.5" fill="#1F1F1F" />
-        </svg>
-      );
+      return renderHorseSvg(false);
 
     case 'snake':
       return (
@@ -758,87 +677,7 @@ function renderAnimalSvg(id: AnimalId) {
       );
 
     case 'dinosaur':
-      return (
-        <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-md">
-          {/* Muscular Tail & Theropod Body */}
-          <path d="M 24 84 Q 10 74 12 58 Q 20 62 30 70 Z" fill="#2E5624" />
-          <path d="M 26 88 Q 30 60 48 52 Q 68 48 74 66 Q 74 80 72 88 Z" fill="#3D7230" />
-
-          {/* Pale Cream Underbelly Countershading */}
-          <path d="M 44 88 Q 46 64 58 58 Q 66 60 68 76 Q 66 84 62 88 Z" fill="#E2DCB8" opacity="0.9" />
-
-          {/* Reptilian Dorsal Scutes / Spines along Neck & Back */}
-          <polygon points="46,36 38,28 50,32" fill="#78350F" />
-          <polygon points="40,46 32,38 44,42" fill="#78350F" />
-          <polygon points="34,56 26,48 38,52" fill="#78350F" />
-          <polygon points="28,66 20,58 32,62" fill="#78350F" />
-
-          {/* Powerful Muscular S-curved Neck */}
-          <path d="M 46 76 Q 48 44 58 32 L 72 32 Q 70 52 70 76 Z" fill="#3D7230" />
-
-          {/* Inside Dark Mouth Cavity with Pink Tongue */}
-          <path d="M 72 44 Q 84 42 94 44 Q 90 56 74 54 Z" fill="#450A0A" />
-          <ellipse cx="80" cy="50" rx="7" ry="3.5" fill="#E11D48" />
-
-          {/* Upper Jaw & Robust Theropod Skull */}
-          <path
-            d="M 56 36 Q 68 24 86 26 Q 98 28 100 38 Q 100 45 88 46 L 70 45 Q 60 44 56 36 Z"
-            fill="#4E8C3D"
-            stroke="#2E5624"
-            strokeWidth="1.2"
-          />
-          {/* Distinct Nasal Ridge & Hornlet */}
-          <path d="M 88 28 Q 94 30 96 34" stroke="#2E5624" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          {/* Nostril */}
-          <ellipse cx="94" cy="34" rx="2" ry="1.5" fill="#1A3314" />
-
-          {/* Heavy Supraorbital Eye Brow Ridge */}
-          <path d="M 68 28 Q 78 28 80 34" stroke="#2E5624" strokeWidth="3" fill="none" strokeLinecap="round" />
-          {/* Piercing Amber Reptilian Eye */}
-          <circle cx="74" cy="34" r="4.2" fill="#FBBF24" stroke="#1A3314" strokeWidth="1" />
-          <ellipse cx="74.2" cy="34" rx="1.4" ry="3.6" fill="#0A0502" />
-          <circle cx="75" cy="32.8" r="0.9" fill="#FFFFFF" />
-
-          {/* Ivory Sharp Conical Teeth (Upper Jaw) */}
-          <polygon points="74,44 76,44 75,48" fill="#FFFBEB" />
-          <polygon points="78,44 81,44 79.5,50" fill="#FFFBEB" />
-          <polygon points="83,44 86,44 84.5,51" fill="#FFFBEB" />
-          <polygon points="88,44 91,44 89.5,49" fill="#FFFBEB" />
-          <polygon points="93,42 96,42 94.5,47" fill="#FFFBEB" />
-
-          {/* Lower Jaw (Mandible) */}
-          <path
-            d="M 66 52 Q 82 52 94 48 Q 96 54 90 58 Q 80 62 66 58 Z"
-            fill="#3D7230"
-            stroke="#2E5624"
-            strokeWidth="1.2"
-          />
-          {/* Lower Teeth */}
-          <polygon points="76,52 78,52 77,48" fill="#FFFBEB" />
-          <polygon points="82,52 84,52 83,47" fill="#FFFBEB" />
-          <polygon points="87,51 89,51 88,46" fill="#FFFBEB" />
-
-          {/* Iconic Tiny T-Rex Arms with Two Sharp Claws */}
-          <path d="M 66 66 Q 74 68 76 72" stroke="#2E5624" strokeWidth="5" strokeLinecap="round" fill="none" />
-          <path d="M 76 72 L 80 71 M 76 72 L 79 75" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-
-          {/* Scaly Dinosaur Texture Details */}
-          <circle cx="62" cy="38" r="1.5" fill="#2E5624" opacity="0.6" />
-          <circle cx="60" cy="48" r="1.8" fill="#2E5624" opacity="0.6" />
-          <circle cx="64" cy="56" r="1.5" fill="#2E5624" opacity="0.6" />
-
-          {/* Muscular Theropod Feet with Sharp Talons on Cart Rim */}
-          <path d="M 44 80 L 44 88 L 56 88 L 54 80 Z" fill="#3D7230" />
-          <polygon points="42,88 45,84 46,88" fill="#FFFBEB" />
-          <polygon points="48,88 51,83 52,88" fill="#FFFBEB" />
-          <polygon points="54,88 57,84 58,88" fill="#FFFBEB" />
-
-          <path d="M 66 80 L 66 88 L 78 88 L 76 80 Z" fill="#3D7230" />
-          <polygon points="64,88 67,84 68,88" fill="#FFFBEB" />
-          <polygon points="70,88 73,83 74,88" fill="#FFFBEB" />
-          <polygon points="76,88 79,84 80,88" fill="#FFFBEB" />
-        </svg>
-      );
+      return renderDinosaurSvg();
 
     case 'whale':
       return (
@@ -865,96 +704,7 @@ function renderAnimalSvg(id: AnimalId) {
       );
 
     case 'rhinoceros':
-      return (
-        <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-md">
-          {/* Heavy Armored Body with Muscular Shoulder & Flank (y=88) */}
-          <path
-            d="M 24 88 Q 24 54 44 46 Q 58 44 64 52 Q 72 44 78 50 Q 74 74 72 88 Z"
-            fill="#64748B"
-            stroke="#334155"
-            strokeWidth="1.2"
-          />
-
-          {/* Pronounced Neck Hump (Nuchal Hump) behind ears */}
-          <path d="M 44 46 Q 52 40 60 46" stroke="#475569" strokeWidth="2.5" fill="none" />
-
-          {/* Deep Armor Fold Skin Creases (Indian / White Rhino Shields) */}
-          <path d="M 46 48 Q 48 68 44 88" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M 64 52 Q 66 70 64 88" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />
-
-          {/* Dermal Rivet Tubercles (Bumpy armor studs on shoulder and rump) */}
-          <circle cx="32" cy="56" r="1.5" fill="#475569" />
-          <circle cx="36" cy="62" r="1.5" fill="#475569" />
-          <circle cx="32" cy="68" r="1.5" fill="#475569" />
-          <circle cx="38" cy="74" r="1.5" fill="#475569" />
-          <circle cx="54" cy="60" r="1.5" fill="#475569" />
-          <circle cx="56" cy="68" r="1.5" fill="#475569" />
-
-          {/* Short Tufted Tail */}
-          <path d="M 25 70 Q 18 72 20 78" stroke="#475569" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <circle cx="20" cy="79" r="2.5" fill="#1E293B" />
-
-          {/* Heavy Sculpted Rhinoceros Head & Broad Snout */}
-          <path
-            d="M 58 46 Q 66 38 78 40 Q 86 44 94 56 Q 96 66 88 68 Q 78 70 68 62 Z"
-            fill="#64748B"
-            stroke="#334155"
-            strokeWidth="1.2"
-          />
-
-          {/* Prehensile Hooked Upper Lip & Broad Chin */}
-          <path d="M 88 68 Q 94 66 96 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />
-          {/* Flared Dark Rhino Nostril */}
-          <ellipse cx="91" cy="60" rx="3.5" ry="2.2" fill="#1E293B" transform="rotate(-15 91 60)" />
-
-          {/* Iconic Giant Curved Front Nasal Horn (The Rhino Hallmark!) */}
-          <path
-            d="M 88 54 Q 96 20 106 18 Q 100 42 94 58 Z"
-            fill="#FEF3C7"
-            stroke="#78716C"
-            strokeWidth="1.5"
-          />
-          {/* Horn Ring Growth Ridges */}
-          <path d="M 91 48 Q 96 46 99 50" stroke="#D6D3D1" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-          <path d="M 94 38 Q 99 36 102 40" stroke="#D6D3D1" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-
-          {/* Distinct Secondary Horn behind front horn */}
-          <path
-            d="M 78 48 Q 84 30 90 32 Q 87 42 82 52 Z"
-            fill="#E7E5E4"
-            stroke="#78716C"
-            strokeWidth="1.2"
-          />
-
-          {/* Tubular Funnel-Shaped Rhino Ears with Hair Fringe */}
-          {/* Left Ear */}
-          <path d="M 60 42 Q 56 26 62 26 Q 68 28 66 42 Z" fill="#475569" stroke="#334155" strokeWidth="1" />
-          <path d="M 60 38 Q 59 30 63 30 Q 66 31 64 38 Z" fill="#FDA4AF" opacity="0.7" />
-          <path d="M 61 25 L 62 22 M 63 25 L 65 23" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-          {/* Right Ear */}
-          <path d="M 70 42 Q 68 26 74 26 Q 80 28 76 42 Z" fill="#475569" stroke="#334155" strokeWidth="1" />
-          <path d="M 71 38 Q 70 30 74 30 Q 77 31 74 38 Z" fill="#FDA4AF" opacity="0.7" />
-          <path d="M 73 25 L 74 22 M 75 25 L 77 23" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-
-          {/* Expressive Rhino Eye nestled under Brow Fold */}
-          <path d="M 68 46 Q 74 44 78 48" stroke="#334155" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <circle cx="73" cy="50" r="3.6" fill="#0F172A" />
-          <circle cx="74" cy="49" r="1.3" fill="#FFFFFF" />
-
-          {/* Heavy Pillar Columnar Legs with 3 Distinct Ivory Toenails (y=88) */}
-          {/* Left Leg */}
-          <rect x="36" y="78" width="16" height="10" rx="3" fill="#475569" />
-          <circle cx="39" cy="87" r="2.2" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-          <circle cx="44" cy="87" r="2.5" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-          <circle cx="49" cy="87" r="2.2" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-
-          {/* Right Leg */}
-          <rect x="62" y="78" width="16" height="10" rx="3" fill="#475569" />
-          <circle cx="65" cy="87" r="2.2" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-          <circle cx="70" cy="87" r="2.5" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-          <circle cx="75" cy="87" r="2.2" fill="#FEF3C7" stroke="#78716C" strokeWidth="0.8" />
-        </svg>
-      );
+      return renderRhinocerosSvg(false);
 
     case 'kangaroo':
       return (

@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+  }
+}
+
+@keyframes rollInCart {
+  0% {
+    transform: translateX(-150vw);
+    opacity: 0.9;
+  }
+  85% {
+    transform: translateX(10px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rollInEngine {
+  0% {
+    transform: translateX(-150vw);
+    opacity: 0.9;
+  }
+  88% {
+    transform: translateX(12px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes departTrain {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-15px); /* brief reverse heave before chugging forward */
+  }
+  100% {
+    transform: translateX(250vw);
+  }
+}
+
+@keyframes couplingBounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08, 0.94);
+  }
+  75% {
+    transform: scale(0.97, 1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes animalIdle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(1.5deg);
+  }
+}
+
+.animate-roll-in-cart {
+  animation: rollInCart 2.7s cubic-bezier(0.25, 1, 0.4, 1) forwards;
+}
+
+.animate-roll-in-engine {
+  animation: rollInEngine 3.0s cubic-bezier(0.25, 1, 0.4, 1) forwards;
+}
+
+.animate-depart-train {
+  animation: departTrain 5.0s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.animate-coupling-bounce {
+  animation: couplingBounce 0.45s ease-out;
+}
+
+.animate-animal-idle {
+  animation: animalIdle 3.5s ease-in-out infinite;
+}
+
+@keyframes skyFlyAcross {
+  0% {
+    transform: translateX(-240px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 240px));
+  }
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translateY(-60px) translateX(0);
+    opacity: 0.95;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(108vh) translateX(-25px);
+    opacity: 0.1;
+  }
+}
+
+@keyframes birdWingFlap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.6);
+  }
+}
+
+.animate-sky-fly {
+  animation: skyFlyAcross 4.5s linear forwards;
+}
+
+.animate-rain-fall {
+  animation: rainFall 0.8s linear infinite;
+}
+
+.animate-wing-flap {
+  animation: birdWingFlap 0.24s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+
+
